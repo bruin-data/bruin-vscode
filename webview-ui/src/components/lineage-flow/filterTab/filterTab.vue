@@ -11,7 +11,7 @@
     </div>
     <div
       v-else
-      class="bg-transparent hover:bg-editorWidget-bg border border-notificationCenter-border rounded"
+      class="bg-editorWidget-bg border border-notificationCenter-border rounded"
     >
       <div
         class="flex items-center text-[0.65rem] justify-between border-b border-notificationCenter-border"
