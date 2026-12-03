@@ -524,7 +524,9 @@ const prepareViewportFit = () => {
   shouldAutoFit.value = true;
 };
 const activeView = computed(() => showColumnView.value ? "column" : showPipelineView.value ? "pipeline" : "asset");
-watch(activeView, () => {
+watch(activeView, (view) => {
+  // Refreshes for the column view must parse with -c, so tell the extension.
+  vscode.postMessage({ command: "bruin.lineageViewChanged", payload: view });
   // Invalidate both the outgoing layout and any fit waiting for a frame.
   ++buildGeneration;
   prepareViewportFit();
