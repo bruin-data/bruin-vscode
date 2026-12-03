@@ -75,6 +75,9 @@ export abstract class BaseLineagePanel implements vscode.WebviewViewProvider, vs
   // is re-entered (e.g. via initPanel on an editor switch).
   private _initializedWebview: vscode.Webview | undefined;
   private _docChangeDebounceTimer: ReturnType<typeof setTimeout> | undefined;
+  // While the column view is open, refreshes parse with -c in one go instead of
+  // a plain parse followed by a -c refetch, which drew the graph twice.
+  private _columnViewOpen = false;
   private static readonly docChangeDebounceMs = 300;
 
   constructor(
@@ -90,6 +93,7 @@ export abstract class BaseLineagePanel implements vscode.WebviewViewProvider, vs
           // On a real file switch, tell the panel a parse is coming so it shows
           // loading instead of leaving the previous graph on screen.
           if (changedFile) {
+            this._columnViewOpen = false;
             this.postLoading();
           }
           this.loadLineageData();
@@ -158,10 +162,9 @@ export abstract class BaseLineagePanel implements vscode.WebviewViewProvider, vs
   protected loadLineageData = async () => {
     if (this._lastRenderedDocumentUri) {
       try {
-        // Plain parse only (no -c): the fast path. Column-level lineage is
-        // fetched on demand via bruin.fetchColumnLineage when the column view
-        // is opened, since -c is far slower than the plain parse.
-        await flowLineageCommand(this._lastRenderedDocumentUri, undefined, false);
+        // Plain parse (no -c) is the fast path; -c only while the column view is
+        // open, since it is far slower than the plain parse.
+        await flowLineageCommand(this._lastRenderedDocumentUri, undefined, this._columnViewOpen);
       } catch (error) {
         console.error("❌ [LineagePanel] Error loading lineage data:", error);
       }
@@ -363,11 +366,15 @@ export abstract class BaseLineagePanel implements vscode.WebviewViewProvider, vs
           // On-demand column-level lineage (-c): only fetched when the user
           // opens the Column view, since -c is far slower than the plain parse.
           trackEvent("Command Executed", { command: "fetchColumnLineage", source: "extension" });
+          this._columnViewOpen = true;
           if (this._lastRenderedDocumentUri) {
             flowLineageCommand(this._lastRenderedDocumentUri, undefined, true).catch((err) =>
               console.error("[LineagePanel] on-demand column fetch failed", err)
             );
           }
+          break;
+        case "bruin.lineageViewChanged":
+          this._columnViewOpen = message.payload === "column";
           break;
       }
     })

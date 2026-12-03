@@ -235,6 +235,8 @@ const props = defineProps<{
   pipelineData: any;
   isLoading: boolean;
   LineageError: string | null;
+  // True when this data came from a -c parse, so missing columns are final.
+  columnsParsed?: boolean;
 }>();
 
 // Shared UI state
@@ -524,7 +526,9 @@ const prepareViewportFit = () => {
   shouldAutoFit.value = true;
 };
 const activeView = computed(() => showColumnView.value ? "column" : showPipelineView.value ? "pipeline" : "asset");
-watch(activeView, () => {
+watch(activeView, (view) => {
+  // Refreshes for the column view must parse with -c, so tell the extension.
+  vscode.postMessage({ command: "bruin.lineageViewChanged", payload: view });
   // Invalidate both the outgoing layout and any fit waiting for a frame.
   ++buildGeneration;
   prepareViewportFit();
@@ -912,7 +916,7 @@ watch(
     if (showColumnView.value) {
       // A re-parse after a file change has no columns; refetch them once
       // (the pending flag stops a loop when the pipeline has none).
-      if (!columnFetchPending.value && !hasColumnLineageData(props.pipelineData)) {
+      if (!columnFetchPending.value && !props.columnsParsed && !hasColumnLineageData(props.pipelineData)) {
         fetchColumnLineage();
       } else {
         buildColumnElements();
