@@ -59,8 +59,21 @@ jobs:
           // 2. Add the .bruin.yml skeleton the CLI does not emit.
           definitions.environment = {
             type: "object",
-            properties: { connections: { $ref: "#/definitions/Connections" }, schema_prefix: { type: "string" } },
+            properties: {
+              connections: { $ref: "#/definitions/Connections" },
+              schema_prefix: { type: "string" },
+              config: {
+                type: "object",
+                properties: { full_refresh_restricted: { type: "boolean" } },
+                additionalProperties: false,
+              },
+            },
             required: ["connections"],
+            additionalProperties: false,
+          };
+          definitions.cloud = {
+            type: "object",
+            properties: { default_team: { type: "string" } },
             additionalProperties: false,
           };
 
@@ -74,6 +87,7 @@ jobs:
               selected_environment_name: { type: "string" },
               selected_environment: { $ref: "#/definitions/environment" },
               environments: { type: "object", additionalProperties: { $ref: "#/definitions/environment" } },
+              cloud: { $ref: "#/definitions/cloud" },
             },
             required: ["environments"],
             additionalProperties: false,
