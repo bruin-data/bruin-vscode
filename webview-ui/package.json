@@ -39,6 +39,7 @@
     "@vitejs/plugin-vue": "^6.0.7",
     "@vue/test-utils": "^2.4.6",
     "@vue/tsconfig": "^0.5.1",
+    "ajv": "^8.20.0",
     "autoprefixer": "^10.4.19",
     "jsdom": "^26.0.0",
     "npm-run-all2": "^6.1.1",

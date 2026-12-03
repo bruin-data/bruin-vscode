@@ -15,6 +15,13 @@
           "$ref": "#/$defs/uri",
           "description": "The URI of the asset"
         },
+        "enabled": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "description": "Whether the asset runs. Accepts a boolean or a Jinja template that renders to one"
+        },
         "description": {
           "type": "string",
           "description": "A brief description of the asset"
@@ -128,29 +135,45 @@
             "vertica.sensor.query",
             "vertica.seed",
             "vertica.source",
-            "vertica.sensor.table"
+            "vertica.sensor.table",
+            "inference",
+            "doris.sql",
+            "doris.sensor.query",
+            "doris.seed",
+            "doris.source",
+            "doris.sensor.table",
+            "gcs.sensor.object",
+            "gcs.sensor.prefix",
+            "gcs.sensor.object_sensor_with_prefix",
+            "ingestr.iceberg",
+            "ingestr.clevertap",
+            "gsheets",
+            "mongo.source",
+            "fabric.source",
+            "fabric.spark_sql",
+            "starrocks",
+            "starrocks.sql",
+            "starrocks.sensor.query",
+            "starrocks.seed",
+            "starrocks.source",
+            "starrocks.sensor.table",
+            "dremio.source",
+            "spark.sql",
+            "spark.sensor.query",
+            "spark.seed",
+            "spark.source",
+            "spark.sensor.table",
+            "appsflyer.export.bq",
+            "dbt",
+            "dbt.test",
+            "python.beta",
+            "python.legacy"
           ],
           "description": "The type of the asset"
-        },
-        "run": {
-          "type": "string",
-          "description": "The file to run for this asset"
         },
         "depends": {
           "$ref": "#/$defs/depends",
           "description": "Dependencies for this asset"
-        },
-        "meta":{
-          "$ref": "#/$defs/meta",
-          "description": "Meta information for this asset"
-        },
-        "domains": {
-          "$ref": "#/$defs/domains",
-          "description": "Domains for this asset"
-        },
-        "start_date": {
-          "type": "string",
-          "description": "The start date of the asset"
         },
         "parameters": {
           "type": "object",
@@ -255,9 +278,17 @@
             "schema_naming": {
               "type": "string",
               "description": "The naming convention to use when moving the tables from source to destination. The default behavior is explained here: https://dlthub.com/docs/general-usage/schema#naming-convention",
-              "enum": [
-                "default",
-                "direct"
+              "anyOf": [
+                {
+                  "enum": [
+                    "default",
+                    "direct",
+                    "snake_case"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
               ]
             },
             "full_refresh": {
@@ -294,20 +325,6 @@
           "type": "string",
           "description": "The instance type for this asset"
         },
-        "interval_modifiers": {
-          "type": "object",
-          "properties": {
-            "start": {
-              "type": "string",
-              "description": "Shift start time"
-            },
-            "end": {
-              "type": "string",
-              "description": "Shift end time"
-            }
-          },
-          "description": "Interval modifiers for this asset"
-        },
         "materialization": {
           "$ref": "#/$defs/materialization",
           "description": "Materialization details for this asset"
@@ -315,6 +332,21 @@
         "owner": {
           "type": "string",
           "description": "The owner of this asset"
+        },
+        "tier": {
+          "type": "integer",
+          "description": "The tier of this asset"
+        },
+        "start_date": {
+          "type": "string",
+          "description": "The start date of the asset"
+        },
+        "extends": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Glossary entities this asset extends"
         },
         "columns": {
           "type": "array",
@@ -330,6 +362,17 @@
           },
           "description": "Custom checks for this asset"
         },
+        "unit_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unitTest"
+          },
+          "description": "Unit tests for this asset"
+        },
+        "hooks": {
+          "$ref": "#/$defs/hooks",
+          "description": "Queries to run before and after this asset"
+        },
         "tags": {
           "type": "array",
           "items": {
@@ -340,6 +383,103 @@
         "snowflake": {
           "$ref": "#/$defs/snowflake",
           "description": "Snowflake configuration for this asset"
+        },
+        "athena": {
+          "$ref": "#/$defs/athena",
+          "description": "Athena configuration for this asset"
+        },
+        "bigquery": {
+          "$ref": "#/$defs/bigquery",
+          "description": "BigQuery configuration for this asset"
+        },
+        "clickhouse": {
+          "$ref": "#/$defs/clickhouse",
+          "description": "ClickHouse configuration for this asset"
+        },
+        "doris": {
+          "$ref": "#/$defs/doris",
+          "description": "Doris configuration for this asset"
+        },
+        "starrocks": {
+          "$ref": "#/$defs/starrocks",
+          "description": "StarRocks configuration for this asset"
+        },
+        "routing": {
+          "type": "object",
+          "properties": {
+            "egress_gateway": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Network routing for this asset"
+        },
+        "interval_modifiers": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "$ref": "#/$defs/timeModifier",
+              "description": "Shift the interval start, e.g. -2h"
+            },
+            "end": {
+              "$ref": "#/$defs/timeModifier",
+              "description": "Shift the interval end, e.g. 1d"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Interval modifiers for this asset"
+        },
+        "domains": {
+          "$ref": "#/$defs/domains",
+          "description": "Domains for this asset"
+        },
+        "meta": {
+          "$ref": "#/$defs/meta",
+          "description": "Meta information for this asset"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Arbitrary key-value metadata for this asset"
+        },
+        "retries": {
+          "type": "integer",
+          "description": "Number of times to retry this asset on failure"
+        },
+        "smart_retries": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Smart retry settings for this asset"
+        },
+        "timeout": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "description": "Maximum run time for this asset, e.g. 30m or 2h"
+        },
+        "rerun_cooldown": {
+          "type": "integer",
+          "description": "Seconds to wait before rerunning this asset"
+        },
+        "refresh_restricted": {
+          "type": "boolean",
+          "description": "Deprecated alias of full_refresh_restricted"
+        },
+        "full_refresh_restricted": {
+          "type": "boolean",
+          "description": "When true, this asset is skipped by full-refresh runs"
+        },
+        "notifications": {
+          "$ref": "#/$defs/notifications",
+          "description": "Notifications for this asset"
         }
       },
       "additionalProperties": false,
@@ -364,7 +504,9 @@
             }
           },
           "then": {
-            "required": ["parameters"]
+            "required": [
+              "parameters"
+            ]
           }
         }
       ]
@@ -380,14 +522,71 @@
           {
             "type": "object",
             "properties": {
+              "asset": {
+                "type": "string",
+                "description": "The name of the upstream asset"
+              },
               "uri": {
                 "$ref": "#/$defs/uri"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "symbolic",
+                  "last",
+                  "first",
+                  "any"
+                ]
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "usage": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  ]
+                }
               }
             },
-            "required": [
-              "uri"
+            "oneOf": [
+              {
+                "required": [
+                  "asset"
+                ],
+                "not": {
+                  "required": [
+                    "uri"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "uri"
+                ],
+                "not": {
+                  "required": [
+                    "asset"
+                  ]
+                }
+              }
             ],
-            "description": "A URI dependency"
+            "description": "An asset or URI dependency"
           }
         ]
       }
@@ -427,8 +626,7 @@
           "type": "string",
           "enum": [
             "table",
-            "view",
-            "time_interval"
+            "view"
           ],
           "description": "Materialization type"
         },
@@ -447,6 +645,25 @@
         "incremental_key": {
           "type": "string",
           "description": "Incremental key, applicable if strategy is delete+insert"
+        },
+        "incremental_predicate": {
+          "type": "string",
+          "description": "Extra predicate applied to incremental loads"
+        },
+        "time_granularity": {
+          "type": "string",
+          "enum": [
+            "date",
+            "timestamp"
+          ],
+          "description": "Granularity of the incremental key, used by the time_interval strategy"
+        },
+        "table_format": {
+          "type": "string",
+          "enum": [
+            "iceberg"
+          ],
+          "description": "Table format for the created table"
         }
       },
       "required": [
@@ -506,12 +723,16 @@
       "enum": [
         "create+replace",
         "delete+insert",
+        "truncate+insert",
         "append",
         "merge",
+        "time_interval",
         "ddl",
-        "truncate+insert",
+        "scd2_by_time",
         "scd2_by_column",
-        "scd2_by_time"
+        "datavault_hub",
+        "datavault_link",
+        "datavault_satellite"
       ],
       "description": "Materialization strategy"
     },
@@ -549,8 +770,122 @@
         "primary_key": {
           "type": "boolean"
         },
+        "source_column": {
+          "type": "string"
+        },
+        "mask": {
+          "type": "string"
+        },
         "update_on_merge": {
           "type": "boolean"
+        },
+        "merge_sql": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "default": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer"
+        },
+        "scale": {
+          "type": "integer"
+        },
+        "length": {
+          "type": "integer"
+        },
+        "collation": {
+          "type": "string"
+        },
+        "foreign_key": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "string"
+            },
+            "column": {
+              "type": "string"
+            }
+          }
+        },
+        "upstreams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "column": {
+                "type": "string"
+              },
+              "table": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "owner": {
+          "type": "string"
+        },
+        "inference": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "connection": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "choices": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "threshold": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "prompt"
+          ]
         }
       }
     },
@@ -565,6 +900,15 @@
         },
         "blocking": {
           "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "retries": {
+          "type": "integer"
+        },
+        "notifications": {
+          "$ref": "#/$defs/notifications"
         }
       },
       "required": [
@@ -572,60 +916,18 @@
       ]
     },
     "columnCheckValue": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "IntArray": {
-              "type": "array",
-              "items": {
-                "type": "integer"
-              }
-            },
-            "Int": {
-              "type": "integer"
-            },
-            "Float": {
-              "type": "number"
-            },
-            "StringArray": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "String": {
-              "type": "string"
-            },
-            "Bool": {
-              "type": "boolean"
-            }
-          }
-        },
-        {
-          "type": "array",
-          "items": {
-            "oneOf": [
-              { "type": "string" },
-              { "type": "integer" },
-              { "type": "number" },
-              { "type": "boolean" }
-            ]
-          }
-        },
-        {
-          "type": "string"
-        },
-        {
-          "type": "integer"
-        },
-        {
-          "type": "number"
-        },
-        {
-          "type": "boolean"
-        }
-      ]
+      "type": [
+        "array",
+        "string",
+        "number",
+        "boolean"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
     },
     "customCheck": {
       "type": "object",
@@ -640,10 +942,19 @@
           "type": "string"
         },
         "value": {
-          "type": "integer"
+          "type": "number"
         },
         "blocking": {
           "type": "boolean"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "retries": {
+          "type": "integer"
+        },
+        "notifications": {
+          "$ref": "#/$defs/notifications"
         }
       },
       "required": [
@@ -661,7 +972,7 @@
         }
       },
       "required": [
-        "key"      
+        "key"
       ]
     },
     "snowflake": {
@@ -669,11 +980,385 @@
       "properties": {
         "warehouse": {
           "type": "string"
+        },
+        "external_volume": {
+          "type": "string"
+        },
+        "base_location": {
+          "type": "string"
         }
       },
-      "required": [
-        "warehouse"
-      ]
+      "additionalProperties": false
+    },
+    "athena": {
+      "type": "object",
+      "properties": {
+        "query_results_path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "bigquery": {
+      "type": "object",
+      "properties": {
+        "require_partition_filter": {
+          "type": "boolean"
+        },
+        "partition_expiration_days": {
+          "type": "number"
+        },
+        "partition_key_immutable": {
+          "type": "boolean"
+        },
+        "storage_uri": {
+          "type": "string"
+        },
+        "cloud_resource_connection": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "clickhouse": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "type": "string"
+        },
+        "order_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "primary_key": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "indexes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "expression": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "granularity": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "projections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "select": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ttl": {
+          "type": "string"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "doris": {
+      "type": "object",
+      "properties": {
+        "table_model": {
+          "type": "string"
+        },
+        "distributed_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "buckets": {
+          "type": "integer"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "starrocks": {
+      "type": "object",
+      "properties": {
+        "table_model": {
+          "type": "string"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "buckets": {
+          "type": "integer"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "hooks": {
+      "type": "object",
+      "properties": {
+        "pre": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        "post": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeModifier": {
+      "type": "string",
+      "description": "A duration such as -2h, 1d, 30m, 1M or a Jinja template"
+    },
+    "notifications": {
+      "type": "object",
+      "properties": {
+        "slack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean",
+                "description": "Notify on success"
+              },
+              "failure": {
+                "type": "boolean",
+                "description": "Notify on failure"
+              }
+            },
+            "required": [
+              "channel"
+            ]
+          }
+        },
+        "ms_teams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "connection": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean",
+                "description": "Notify on success"
+              },
+              "failure": {
+                "type": "boolean",
+                "description": "Notify on failure"
+              }
+            }
+          }
+        },
+        "discord": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "connection": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean",
+                "description": "Notify on success"
+              },
+              "failure": {
+                "type": "boolean",
+                "description": "Notify on failure"
+              }
+            }
+          }
+        },
+        "webhook": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "connection": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean",
+                "description": "Notify on success"
+              },
+              "failure": {
+                "type": "boolean",
+                "description": "Notify on failure"
+              }
+            }
+          }
+        },
+        "email": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "recipients": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "success": {
+                "type": "boolean",
+                "description": "Notify on success"
+              },
+              "failure": {
+                "type": "boolean",
+                "description": "Notify on failure"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "unitTest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "type": "string"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "variables": {
+          "type": "object"
+        },
+        "execution_time": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "count": {
+              "type": "integer"
+            },
+            "match": {
+              "type": "string"
+            },
+            "order": {
+              "type": "string"
+            },
+            "ctes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "count": {
+                    "type": "integer"
+                  },
+                  "match": {
+                    "type": "string"
+                  },
+                  "order": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
