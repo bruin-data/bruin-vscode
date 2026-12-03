@@ -29,7 +29,16 @@ const PLATFORM_LABELS: Record<string, string> = {
     tableau: 'Tableau',
     looker: 'Looker',
     powerbi: 'Power BI',
-    quicksight: 'Amazon QuickSight'
+    quicksight: 'Amazon QuickSight',
+    spark: 'Spark',
+    doris: 'Doris',
+    starrocks: 'StarRocks',
+    gcs: 'GCS',
+    mongo: 'MongoDB',
+    appsflyer: 'AppsFlyer',
+    ingestr: 'Ingestr',
+    python: 'Python',
+    dbt: 'dbt'
 };
 
 // Human-readable descriptions for the part of an asset type after its platform
@@ -47,7 +56,11 @@ const KIND_LABELS: Record<string, string> = {
     worksheet: 'worksheet asset',
     'sensor.query': 'sensor query asset',
     'sensor.table': 'sensor table asset',
-    'sensor.key_sensor': 'key sensor asset'
+    'sensor.key_sensor': 'key sensor asset',
+    spark_sql: 'Spark SQL asset',
+    'sensor.object': 'object sensor asset',
+    'sensor.prefix': 'prefix sensor asset',
+    'sensor.object_sensor_with_prefix': 'object-with-prefix sensor asset'
 };
 
 // Asset types with no platform/kind structure get an explicit label.
@@ -73,7 +86,11 @@ const STANDALONE_LABELS: Record<string, string> = {
     domo: 'Domo asset',
     dynamodb: 'DynamoDB asset',
     elasticsearch: 'Elasticsearch asset',
-    'agent.claude_code': 'Claude Code agent asset'
+    'agent.claude_code': 'Claude Code agent asset',
+    dbt: 'dbt asset',
+    gsheets: 'Google Sheets asset',
+    inference: 'Inference asset',
+    starrocks: 'StarRocks asset'
 };
 
 /**

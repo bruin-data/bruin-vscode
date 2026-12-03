@@ -95,6 +95,12 @@
             "properties": {
               "channel": {
                 "type": "string"
+              },
+              "success": {
+                "type": "boolean"
+              },
+              "failure": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -108,45 +114,195 @@
             "type": "object",
             "properties": {
               "connection": {
-                "type": "string",
-                "description": "Microsoft Teams connection name"
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean"
+              },
+              "failure": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "discord": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "connection": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean"
+              },
+              "failure": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "webhook": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "connection": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean"
+              },
+              "failure": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "email": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "recipients": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "success": {
+                "type": "boolean"
+              },
+              "failure": {
+                "type": "boolean"
               }
             }
           }
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "catchup": {
-      "type": "boolean",
-      "default": false
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "active",
+            "all"
+          ]
+        }
+      ],
+      "default": false,
+      "description": "Backfill missed intervals: true or all for every missed interval, active for only the latest"
     },
     "retries": {
       "type": "integer"
-    }
-  },
-  "oneOf": [
-    {
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags applied to every asset in the pipeline"
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Domains applied to every asset in the pipeline"
+    },
+    "meta": {
       "type": "object",
-      "required": [
-        "name"
-      ],
-      "not": {
-        "required": [
-          "id"
-        ]
+      "additionalProperties": {
+        "type": "string"
       }
     },
-    {
+    "owner": {
+      "type": "string",
+      "description": "The owner of the pipeline"
+    },
+    "metadata_push": {
       "type": "object",
-      "required": [
-        "id"
-      ],
-      "not": {
+      "properties": {
+        "bigquery": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "concurrency": {
+      "type": "integer",
+      "description": "Maximum number of concurrent runs of this pipeline"
+    },
+    "max_active_steps": {
+      "type": "integer",
+      "description": "Maximum number of assets running at once"
+    },
+    "default": {
+      "type": "object",
+      "description": "Default values applied to every asset in the pipeline"
+    },
+    "agent": {
+      "type": "boolean"
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "Pipeline variables, each defined as a JSON Schema"
+    },
+    "variants": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "Named sets of variable overrides"
+    },
+    "macros": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
         "required": [
           "name"
         ]
       }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "name"
+      ]
+    },
+    {
+      "required": [
+        "id"
+      ]
     }
   ]
 }
