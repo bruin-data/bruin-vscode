@@ -235,6 +235,8 @@ const props = defineProps<{
   pipelineData: any;
   isLoading: boolean;
   LineageError: string | null;
+  // True when this data came from a -c parse, so missing columns are final.
+  columnsParsed?: boolean;
 }>();
 
 // Shared UI state
@@ -914,7 +916,7 @@ watch(
     if (showColumnView.value) {
       // A re-parse after a file change has no columns; refetch them once
       // (the pending flag stops a loop when the pipeline has none).
-      if (!columnFetchPending.value && !hasColumnLineageData(props.pipelineData)) {
+      if (!columnFetchPending.value && !props.columnsParsed && !hasColumnLineageData(props.pipelineData)) {
         fetchColumnLineage();
       } else {
         buildColumnElements();

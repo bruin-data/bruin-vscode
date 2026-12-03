@@ -5,6 +5,7 @@
       :pipelineData="pipelineData"
       :LineageError="lineageError"
       :isLoading="isLoading"
+      :columnsParsed="lineageData?.hasColumnData !== undefined"
     />
   </div>
 </template>
