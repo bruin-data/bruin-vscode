@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Usage: commit-signed.sh <branch> <message> [<expected-tip>]
-# Commits the staged changes on top of HEAD and force-points <branch> at it. The commit is
-# created through the GitHub API (not git push) so GitHub signs it as the token's bot.
-# With <expected-tip> (empty = branch must not exist), refuses to overwrite a branch that moved.
+# Commits the staged changes through the API so GitHub signs them, moving <branch> forward only.
+# Refuses if <branch> is not at <expected-tip> (empty = must not exist).
 set -euo pipefail
 
 branch=$1
@@ -26,7 +25,21 @@ done < <(git diff --cached --name-only --no-renames -z)
 tree=$(printf '%s\n' "${entries[@]}" | jq -sc --arg base "$(git rev-parse 'HEAD^{tree}')" '{base_tree: $base, tree: .}' |
   gh api "repos/$repo/git/trees" --input - --jq .sha)
 
-commit=$(jq -nc --arg m "$message" --arg t "$tree" --arg p "$base" '{message: $m, tree: $t, parents: [$p]}' |
+current=$(gh api "repos/$repo/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || current=""
+if [ -n "${3+x}" ] && [ "$current" != "$3" ]; then
+  echo "::error::$branch is at ${current:-<missing>}, expected ${3:-<missing>}; not overwriting it"
+  exit 1
+fi
+parents=("$base")
+if [ -n "$current" ]; then
+  # Branch has commits HEAD lacks: merge HEAD into it.
+  case $(gh api "repos/$repo/compare/$current...$base" --jq .status) in
+    ahead | identical) ;;
+    *) parents=("$current" "$base") ;;
+  esac
+fi
+
+commit=$(printf '%s\n' "${parents[@]}" | jq -Rn --arg m "$message" --arg t "$tree" '{message: $m, tree: $t, parents: [inputs]}' |
   gh api "repos/$repo/git/commits" --input -)
 sha=$(jq -r .sha <<<"$commit")
 if [ "$(jq -r .verification.verified <<<"$commit")" != true ]; then
@@ -34,13 +47,8 @@ if [ "$(jq -r .verification.verified <<<"$commit")" != true ]; then
   exit 1
 fi
 
-current=$(gh api "repos/$repo/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || current=""
-if [ -n "${3+x}" ] && [ "$current" != "$3" ]; then
-  echo "::error::$branch is at ${current:-<missing>}, expected ${3:-<missing>}; not overwriting it"
-  exit 1
-fi
 if [ -n "$current" ]; then
-  gh api -X PATCH "repos/$repo/git/refs/heads/$branch" -f sha="$sha" -F force=true --silent
+  gh api -X PATCH "repos/$repo/git/refs/heads/$branch" -f sha="$sha" -F force=false --silent
 else
   gh api "repos/$repo/git/refs" -f ref="refs/heads/$branch" -f sha="$sha" --silent
 fi
