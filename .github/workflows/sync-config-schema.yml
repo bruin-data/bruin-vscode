@@ -115,14 +115,10 @@ jobs:
             exit 0
           fi
 
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -C "$BRANCH"
-          git commit -m "$TITLE"
           # Compare trees so identical reruns don't push a new commit.
           if [ -n "$remote_sha" ]; then git fetch --no-tags --depth=1 origin "$remote_sha"; fi
-          if [ -z "$remote_sha" ] || ! git diff --quiet "$remote_sha" HEAD --; then
-            git push --force-with-lease="refs/heads/${BRANCH}:${remote_sha}" origin "HEAD:refs/heads/${BRANCH}"
+          if [ -z "$remote_sha" ] || ! git diff --cached --quiet "$remote_sha" --; then
+            .github/scripts/commit-signed.sh "$BRANCH" "$TITLE" "$remote_sha"
           fi
 
           number=$(gh pr list --state open --base "$BASE_BRANCH" --head "$BRANCH" --json number --jq '.[0].number // empty')
