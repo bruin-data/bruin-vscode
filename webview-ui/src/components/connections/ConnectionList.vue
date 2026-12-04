@@ -244,7 +244,7 @@
                       <PencilIcon class="h-4 w-4 inline-block" />
                     </button>
                     <button
-                      @click="$emit('delete-connection', { name: connection.name, environment })"
+                      @click="$emit('delete-connection', { id: connection.id, name: connection.name, environment })"
                       class="text-descriptionFg opacity-70 hover:text-editorError-foreground"
                       title="Delete"
                     >

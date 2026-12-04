@@ -48,8 +48,8 @@ describe("1Password-linked connections", () => {
   });
 
   it("never offers the link as a field to type into", () => {
-    const { connectionConfig } = generateConnectionConfig(schema);
-    expect(connectionConfig.postgres.map((field: any) => field.id)).toEqual(["host", "password", "port"]);
+    const { connectionConfig } = generateConnectionConfig(schema) as { connectionConfig: Record<string, any[]> };
+    expect(connectionConfig.postgres.map((field) => field.id)).toEqual(["host", "password", "port"]);
   });
 
   it("shows the link, doesn't require settings the item holds, and passes the link back on save", () => {
@@ -61,6 +61,8 @@ describe("1Password-linked connections", () => {
     setup(wrapper).submitForm();
 
     expect(setup(wrapper).validationErrors).toEqual({});
+    const password = setup(wrapper).formFields.find((field: any) => field.id === "password");
+    expect(password.required).toBe(false);
     const [submitted] = wrapper.emitted("submit")![0] as any[];
     expect(submitted.credentials).toMatchObject({ host: "db.internal", bruin_external_vault: link });
   });
@@ -86,10 +88,24 @@ describe("1Password-linked connections", () => {
       },
     });
 
-    const badges = Array.from(wrapper.element.querySelectorAll("span")).filter(
+    const badges = Array.from(wrapper.element.querySelectorAll("span") as NodeListOf<HTMLSpanElement>).filter(
       (span) => span.textContent?.trim() === "1Password"
     );
     expect(badges).toHaveLength(1);
     expect(badges[0].getAttribute("title")).toBe(`Reads its settings from ${link}`);
+  });
+
+  it("sends the row's id with a delete, so the row can be removed", () => {
+    const wrapper = mount(ConnectionList, {
+      props: {
+        environments: ["dev"],
+        connections: [{ id: "row-1", name: "analytics_pg", type: "postgres", environment: "dev" }],
+      },
+    });
+
+    const remove = wrapper.element.querySelector('button[title="Delete"]') as HTMLButtonElement;
+    remove.click();
+
+    expect(wrapper.emitted("delete-connection")![0]).toEqual([{ id: "row-1", name: "analytics_pg", environment: "dev" }]);
   });
 });

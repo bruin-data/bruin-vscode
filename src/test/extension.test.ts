@@ -2647,6 +2647,7 @@ suite("BruinPanel Tests", () => {
       await messageHandler(message);
 
       assert.ok(deleteConnectionStub.calledOnce, "Delete connection should be called once");
+      assert.ok(getConnectionsStub.calledAfter(deleteConnectionStub), "The list is refreshed after the delete");
     });
 
     test("handles bruin.createConnection command", async () => {

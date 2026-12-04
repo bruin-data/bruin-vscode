@@ -177,6 +177,7 @@ const formFields = computed(() => [
   },
   ...(connectionConfig[form.value.connection_type] || []).map((field) => ({
     ...field,
+    required: field.required && !vaultLink.value,
     value: form.value[field.id] || "",
   })),
 ]);
@@ -296,13 +297,10 @@ const updateField = (fieldId, value) => {
   }
 };
 
-const fixedFieldIds = ["connection_type", "connection_name", "environment"];
-
 const validateForm = () => {
   const errors = {};
   formFields.value.forEach((field) => {
-    const required = field.required && (!vaultLink.value || fixedFieldIds.includes(field.id));
-    if (required && !form.value[field.id]) {
+    if (field.required && !form.value[field.id]) {
       if (field.id === "service_account_json") {
         // For service_account_json, check if either file is selected OR text is provided
         if (!selectedFile.value && !form.value.service_account_json) {
@@ -316,9 +314,9 @@ const validateForm = () => {
     // Validate private key format for Snowflake connections
     if (field.id === "private_key" && form.value[field.id]) {
       const privateKey = form.value[field.id];
-      const hasStandardKey = privateKey.includes("-----BEGIN PRIVATE KEY-----") && 
+      const hasStandardKey = privateKey.includes("-----BEGIN PRIVATE KEY-----") && // gitleaks:allow
                             privateKey.includes("-----END PRIVATE KEY-----");
-      const hasEncryptedKey = privateKey.includes("-----BEGIN ENCRYPTED PRIVATE KEY-----") && 
+      const hasEncryptedKey = privateKey.includes("-----BEGIN ENCRYPTED PRIVATE KEY-----") && // gitleaks:allow
                              privateKey.includes("-----END ENCRYPTED PRIVATE KEY-----");
       
       if (!hasStandardKey && !hasEncryptedKey) {
