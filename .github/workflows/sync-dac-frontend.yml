@@ -84,9 +84,11 @@ jobs:
             exit 0
           fi
 
-          # Compare trees so identical reruns don't push a new commit.
+          # Compare trees so identical reruns don't push a new commit. A branch already
+          # in the base (its PR merged) still needs one, or there is nothing to open a PR for.
           if [ -n "$remote_sha" ]; then git fetch --no-tags --depth=1 origin "$remote_sha"; fi
-          if [ -z "$remote_sha" ] || ! git diff --cached --quiet "$remote_sha" --; then
+          if [ -z "$remote_sha" ] || ! git diff --cached --quiet "$remote_sha" -- ||
+            [[ $(gh api "repos/${GITHUB_REPOSITORY}/compare/${remote_sha}...$(git rev-parse HEAD)" --jq .status) =~ ^(ahead|identical)$ ]]; then
             .github/scripts/commit-signed.sh "$BRANCH" "$TITLE" "$remote_sha"
           fi
 
