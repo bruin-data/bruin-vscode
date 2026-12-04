@@ -285,7 +285,8 @@ const updateField = (fieldId, value) => {
 const validateForm = () => {
   const errors = {};
   formFields.value.forEach((field) => {
-    if (field.required && !form.value[field.id]) {
+    // An unticked true/false setting is a valid answer, not a missing one.
+    if (field.required && field.type !== "boolean" && !form.value[field.id]) {
       if (field.id === "service_account_json") {
         // For service_account_json, check if either file is selected OR text is provided
         if (!selectedFile.value && !form.value.service_account_json) {
@@ -299,9 +300,9 @@ const validateForm = () => {
     // Validate private key format for Snowflake connections
     if (field.id === "private_key" && form.value[field.id]) {
       const privateKey = form.value[field.id];
-      const hasStandardKey = privateKey.includes("-----BEGIN PRIVATE KEY-----") && 
+      const hasStandardKey = privateKey.includes("-----BEGIN PRIVATE KEY-----") && // gitleaks:allow
                             privateKey.includes("-----END PRIVATE KEY-----");
-      const hasEncryptedKey = privateKey.includes("-----BEGIN ENCRYPTED PRIVATE KEY-----") && 
+      const hasEncryptedKey = privateKey.includes("-----BEGIN ENCRYPTED PRIVATE KEY-----") && // gitleaks:allow
                              privateKey.includes("-----END ENCRYPTED PRIVATE KEY-----");
       
       if (!hasStandardKey && !hasEncryptedKey) {
