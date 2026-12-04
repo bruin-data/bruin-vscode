@@ -77,15 +77,13 @@ jobs:
           remote_sha=$(git ls-remote --heads origin "refs/heads/${BRANCH}" | cut -f1)
           git add -A
           if git diff --cached --quiet; then
-            # Base already matches; close a leftover bot PR. Keep its branch, because
-            # rulesets may forbid deleting branches; the next change reuses it.
+            # Base already matches; close a leftover bot PR.
             number=$(gh pr list --state open --base "$BASE_BRANCH" --head "$BRANCH" --json number --jq '.[0].number // empty')
             if [ -n "$number" ]; then gh pr close "$number" --comment "$BASE_BRANCH already matches; nothing to sync."; fi
             exit 0
           fi
 
-          # Compare trees so identical reruns don't push a new commit. A branch already
-          # in the base (its PR merged) still needs one, or there is nothing to open a PR for.
+          # Skip identical reruns, unless the branch was already merged.
           if [ -n "$remote_sha" ]; then git fetch --no-tags --depth=1 origin "$remote_sha"; fi
           if [ -z "$remote_sha" ] || ! git diff --cached --quiet "$remote_sha" -- ||
             [[ $(gh api "repos/${GITHUB_REPOSITORY}/compare/${remote_sha}...$(git rev-parse HEAD)" --jq .status) =~ ^(ahead|identical)$ ]]; then

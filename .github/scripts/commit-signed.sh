@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 # Usage: commit-signed.sh <branch> <message> [<expected-tip>]
-# Commits the staged changes on top of HEAD and moves <branch> to it. The commit is created
-# through the GitHub API (not git push) so GitHub signs it as the token's bot. Rulesets may
-# forbid force-pushes, so when <branch> holds commits HEAD lacks, the commit also takes the
-# branch tip as a parent (merging HEAD into the branch) and the branch only moves forward.
-# With <expected-tip> (empty = branch must not exist), refuses to update a branch that moved.
+# Commits the staged changes through the API so GitHub signs them, moving <branch> forward only.
+# Refuses if <branch> is not at <expected-tip> (empty = must not exist).
 set -euo pipefail
 
 branch=$1
@@ -35,7 +32,7 @@ if [ -n "${3+x}" ] && [ "$current" != "$3" ]; then
 fi
 parents=("$base")
 if [ -n "$current" ]; then
-  # "ahead" or "identical": the branch is already part of HEAD, so a single parent fast-forwards it.
+  # Branch has commits HEAD lacks: merge HEAD into it.
   case $(gh api "repos/$repo/compare/$current...$base" --jq .status) in
     ahead | identical) ;;
     *) parents=("$current" "$base") ;;
