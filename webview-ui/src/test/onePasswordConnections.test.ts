@@ -55,7 +55,9 @@ describe("1Password-linked connections", () => {
   it("shows the link, doesn't require settings the item holds, and passes the link back on save", () => {
     const wrapper = mountForm({ host: "db.internal", bruin_external_vault: link });
 
-    expect(wrapper.text()).toContain(`Reads its settings from 1Password: ${link}`);
+    const linkLine = wrapper.element.querySelector("#connection-vault-link")!;
+    expect(linkLine.textContent).toContain(link);
+    expect(linkLine.querySelector(".codicon-info")!.getAttribute("title")).toContain("read from this 1Password item");
     setup(wrapper).submitForm();
 
     expect(setup(wrapper).validationErrors).toEqual({});
