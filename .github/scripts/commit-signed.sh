@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Usage: commit-signed.sh <branch> <message>
+# Usage: commit-signed.sh <branch> <message> [<expected-tip>]
 # Commits the staged changes on top of HEAD and force-points <branch> at it. The commit is
 # created through the GitHub API (not git push) so GitHub signs it as the token's bot.
+# With <expected-tip> (empty = branch must not exist), refuses to overwrite a branch that moved.
 set -euo pipefail
 
 branch=$1
@@ -33,7 +34,12 @@ if [ "$(jq -r .verification.verified <<<"$commit")" != true ]; then
   exit 1
 fi
 
-if gh api "repos/$repo/git/ref/heads/$branch" --silent 2>/dev/null; then
+current=$(gh api "repos/$repo/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || current=""
+if [ -n "${3+x}" ] && [ "$current" != "$3" ]; then
+  echo "::error::$branch is at ${current:-<missing>}, expected ${3:-<missing>}; not overwriting it"
+  exit 1
+fi
+if [ -n "$current" ]; then
   gh api -X PATCH "repos/$repo/git/refs/heads/$branch" -f sha="$sha" -F force=true --silent
 else
   gh api "repos/$repo/git/refs" -f ref="refs/heads/$branch" -f sha="$sha" --silent

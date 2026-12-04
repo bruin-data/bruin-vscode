@@ -85,7 +85,7 @@ jobs:
           # Compare trees so identical reruns don't push a new commit.
           if [ -n "$remote_sha" ]; then git fetch --no-tags --depth=1 origin "$remote_sha"; fi
           if [ -z "$remote_sha" ] || ! git diff --cached --quiet "$remote_sha" --; then
-            .github/scripts/commit-signed.sh "$BRANCH" "$TITLE"
+            .github/scripts/commit-signed.sh "$BRANCH" "$TITLE" "$remote_sha"
           fi
 
           number=$(gh pr list --state open --base "$BASE_BRANCH" --head "$BRANCH" --json number --jq '.[0].number // empty')
