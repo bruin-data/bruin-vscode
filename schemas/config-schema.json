@@ -22,6 +22,22 @@
     ],
     "definitions": {
         "ADLSConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "account_name"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -57,11 +73,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "account_name"
+                "name"
             ]
         },
         "APIFootballConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -91,11 +122,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "APIKeyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -113,11 +159,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AbraFlexiConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "username",
+                    "password",
+                    "company"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -159,14 +223,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "username",
-                "password",
-                "company"
+                "name"
             ]
         },
         "AdaptyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -190,11 +266,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AdjustConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -212,11 +303,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AirtableConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "base_id",
+                    "access_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -237,12 +344,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "base_id",
-                "access_token"
+                "name"
             ]
         },
         "AlliumConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -260,8 +381,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AmplitudeConnection": {
@@ -292,6 +412,22 @@
             ]
         },
         "AnthropicConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -309,11 +445,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AppLovinConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -331,11 +482,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AppStoreConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "key_id",
+                    "issuer_id",
+                    "key_path",
+                    "key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -362,14 +531,31 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "key_id",
-                "issuer_id",
-                "key_path",
-                "key"
+                "name"
             ]
         },
         "AppleAdsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "client_id",
+                    "team_id",
+                    "key_id",
+                    "org_id",
+                    "key_path",
+                    "key_base64"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -402,16 +588,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "client_id",
-                "team_id",
-                "key_id",
-                "org_id",
-                "key_path",
-                "key_base64"
+                "name"
             ]
         },
         "ApplovinMaxConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -429,11 +625,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AppsflyerConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -451,11 +662,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AsanaConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token",
+                    "workspace"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -476,25 +703,39 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token",
-                "workspace"
+                "name"
             ]
         },
         "AthenaConnection": {
-            "anyOf": [
-                {
-                    "required": [
-                        "access_key_id",
-                        "secret_access_key"
-                    ]
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "profile"
-                    ]
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "anyOf": [
+                    {
+                        "required": [
+                            "access_key_id",
+                            "secret_access_key"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "profile"
+                        ]
+                    }
+                ],
+                "required": [
+                    "query_results_path"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -536,11 +777,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "query_results_path"
+                "name"
             ]
         },
         "AttioConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -558,11 +814,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "AvalaraConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "account_id",
+                    "license_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -592,12 +864,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "account_id",
-                "license_key"
+                "name"
             ]
         },
         "AwsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_key",
+                    "secret_key",
+                    "region"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -621,10 +909,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_key",
-                "secret_key",
-                "region"
+                "name"
             ]
         },
         "AzureBlobConnection": {
@@ -676,6 +961,22 @@
             ]
         },
         "BallDontLieConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -699,11 +1000,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "BambooHRConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "company_domain"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -730,11 +1046,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "company_domain"
+                "name"
             ]
         },
         "BrazeConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key",
+                    "endpoint"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -755,12 +1087,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key",
-                "endpoint"
+                "name"
             ]
         },
         "BreezyHRConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key",
+                    "company_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -781,12 +1128,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key",
-                "company_id"
+                "name"
             ]
         },
         "BrevoConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -804,8 +1165,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "BruinCloudConnection": {
@@ -837,6 +1197,22 @@
             ]
         },
         "CSVConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "path"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -860,11 +1236,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "path"
+                "name"
             ]
         },
         "CassandraConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -919,10 +1312,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host"
+                "name"
             ]
         },
         "CatalogAuth": {
@@ -980,6 +1370,23 @@
             ]
         },
         "ChargebeeConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "site",
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -1000,12 +1407,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "site",
-                "api_key"
+                "name"
             ]
         },
         "ChessConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "players"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -1038,11 +1459,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "players"
+                "name"
             ]
         },
         "CleverTapConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "account_id",
+                    "passcode"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -1069,12 +1506,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "account_id",
-                "passcode"
+                "name"
             ]
         },
         "ClickHouseConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -1135,15 +1590,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "ClickupConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -1161,8 +1627,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_token"
+                "name"
             ]
         },
         "CloudConfig": {
@@ -1175,6 +1640,22 @@
             "type": "object"
         },
         "CloudflareRadarConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -1192,11 +1673,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_token"
+                "name"
             ]
         },
         "ConfluenceConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "email",
+                    "api_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -1229,9 +1726,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "email",
-                "api_token"
+                "name"
             ]
         },
         "Connections": {
@@ -2315,6 +2810,22 @@
             "type": "object"
         },
         "CouchDBConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2344,11 +2855,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host"
+                "name"
             ]
         },
         "CouchbaseConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2378,13 +2906,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host"
+                "name"
             ]
         },
         "CrateDBConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2418,13 +2961,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host"
+                "name"
             ]
         },
         "CursorConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2442,11 +2998,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "CustomerIoConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2467,11 +3038,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "DB2Connection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2495,7 +3085,14 @@
                     "type": "string"
                 },
                 "port": {
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
                 },
                 "database": {
                     "type": "string"
@@ -2504,30 +3101,45 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "DatabricksConnection": {
-            "oneOf": [
-                {
-                    "required": [
-                        "token"
-                    ],
-                    "title": "token"
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "client_id",
-                        "client_secret"
-                    ],
-                    "title": "oauth"
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "oneOf": [
+                    {
+                        "required": [
+                            "token"
+                        ],
+                        "title": "token"
+                    },
+                    {
+                        "required": [
+                            "client_id",
+                            "client_secret"
+                        ],
+                        "title": "oauth"
+                    }
+                ],
+                "required": [
+                    "path",
+                    "host",
+                    "port",
+                    "catalog",
+                    "schema"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2570,15 +3182,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "path",
-                "host",
-                "port",
-                "catalog",
-                "schema"
+                "name"
             ]
         },
         "DataprocServerlessConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "project_id",
+                    "region",
+                    "workspace",
+                    "execution_role"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2632,14 +3258,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "project_id",
-                "region",
-                "workspace",
-                "execution_role"
+                "name"
             ]
         },
         "DeelConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2660,11 +3298,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "DoceboConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "base_url",
+                    "client_id",
+                    "client_secret",
+                    "username",
+                    "password"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2694,15 +3351,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "base_url",
-                "client_id",
-                "client_secret",
-                "username",
-                "password"
+                "name"
             ]
         },
         "DorisConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2748,15 +3420,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "DremioConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "port"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2798,26 +3482,37 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "port"
+                "name"
             ]
         },
         "DuckDBConnection": {
-            "anyOf": [
-                {
-                    "required": [
-                        "path"
-                    ]
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "quack",
-                        "host",
-                        "token"
-                    ]
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "anyOf": [
+                    {
+                        "required": [
+                            "path"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "quack",
+                            "host",
+                            "token"
+                        ]
+                    }
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2878,6 +3573,22 @@
             ]
         },
         "DuneConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2895,11 +3606,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "DynamoDBConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_key_id",
+                    "secret_access_key",
+                    "region"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2923,13 +3651,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_key_id",
-                "secret_access_key",
-                "region"
+                "name"
             ]
         },
         "EMRServerlessConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_key",
+                    "secret_key",
+                    "application_id",
+                    "execution_role",
+                    "region"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -2962,15 +3707,31 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_key",
-                "secret_key",
-                "application_id",
-                "execution_role",
-                "region"
+                "name"
             ]
         },
         "ElasticsearchConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "secure",
+                    "verify_certs"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3003,16 +3764,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "secure",
-                "verify_certs"
+                "name"
             ]
         },
         "ElevenXConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3036,8 +3807,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "Environment": {
@@ -3101,6 +3871,22 @@
             ]
         },
         "ExchangeRatesAPIConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3121,11 +3907,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_key"
+                "name"
             ]
         },
         "FabricConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3177,10 +3980,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "FabricLakehouseConfig": {
@@ -3200,6 +4000,23 @@
             ]
         },
         "FacebookAdsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token",
+                    "account_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3220,12 +4037,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token",
-                "account_id"
+                "name"
             ]
         },
         "FakturoidConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "client_id",
+                    "client_secret",
+                    "slug",
+                    "user_agent"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3255,14 +4089,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "client_id",
-                "client_secret",
-                "slug",
-                "user_agent"
+                "name"
             ]
         },
         "FastspringConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3283,12 +4130,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password"
+                "name"
             ]
         },
         "FirefliesConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3306,11 +4167,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "FluxxConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "instance",
+                    "client_id",
+                    "client_secret"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3334,13 +4212,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "instance",
-                "client_id",
-                "client_secret"
+                "name"
             ]
         },
         "FootballDataConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3391,8 +4282,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "FrankfurterConnection": {
@@ -3414,6 +4304,23 @@
             ]
         },
         "FreshdeskConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "domain",
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3434,12 +4341,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "domain",
-                "api_key"
+                "name"
             ]
         },
         "FundraiseUpConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3457,11 +4378,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "G2Connection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3479,31 +4415,43 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_token"
+                "name"
             ]
         },
         "GCSConnection": {
-            "oneOf": [
-                {
-                    "required": [
-                        "service_account_file"
-                    ],
-                    "title": "service_account_file"
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "service_account_json"
-                    ],
-                    "title": "service_account_json"
-                },
-                {
-                    "required": [
-                        "use_application_default_credentials"
-                    ],
-                    "title": "use_application_default_credentials"
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "oneOf": [
+                    {
+                        "required": [
+                            "service_account_file"
+                        ],
+                        "title": "service_account_file"
+                    },
+                    {
+                        "required": [
+                            "service_account_json"
+                        ],
+                        "title": "service_account_json"
+                    },
+                    {
+                        "required": [
+                            "use_application_default_credentials"
+                        ],
+                        "title": "use_application_default_credentials"
+                    }
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3540,6 +4488,22 @@
             ]
         },
         "GSCConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "site_url"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3560,11 +4524,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "site_url"
+                "name"
             ]
         },
         "GenericConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "value"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3582,8 +4561,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "value"
+                "name"
             ]
         },
         "GitHubConnection": {
@@ -3614,6 +4592,22 @@
             ]
         },
         "GitLabConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3634,8 +4628,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token"
+                "name"
             ]
         },
         "GongConnection": {
@@ -3669,6 +4662,23 @@
             ]
         },
         "GoogleAdsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "customer_id",
+                    "dev_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3698,26 +4708,40 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "customer_id",
-                "dev_token"
+                "name"
             ]
         },
         "GoogleAnalyticsConnection": {
-            "oneOf": [
-                {
-                    "required": [
-                        "service_account_file"
-                    ],
-                    "title": "service_account_file"
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "service_account_json"
-                    ],
-                    "title": "service_account_json"
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "oneOf": [
+                    {
+                        "required": [
+                            "service_account_file"
+                        ],
+                        "title": "service_account_file"
+                    },
+                    {
+                        "required": [
+                            "service_account_json"
+                        ],
+                        "title": "service_account_json"
+                    }
+                ],
+                "required": [
+                    "property_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3741,11 +4765,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "property_id"
+                "name"
             ]
         },
         "GoogleCloudPlatformConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "project_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3802,8 +4841,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "project_id"
+                "name"
             ]
         },
         "GoogleSheetsConnection": {
@@ -3831,6 +4869,24 @@
             ]
         },
         "GorgiasConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "domain",
+                    "api_key",
+                    "email"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3854,13 +4910,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "domain",
-                "api_key",
-                "email"
+                "name"
             ]
         },
         "GranolaConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3878,11 +4947,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "HANAConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3915,15 +5003,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "HTTPConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "url"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3941,11 +5040,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "url"
+                "name"
             ]
         },
         "HostawayConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3963,11 +5077,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "HubspotConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -3985,11 +5114,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "ISOCPulseConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4007,8 +5151,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "token"
+                "name"
             ]
         },
         "IcebergAuth": {
@@ -4084,6 +5227,22 @@
             ]
         },
         "IcebergConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "catalog"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4128,8 +5287,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "catalog"
+                "name"
             ]
         },
         "IcebergStorage": {
@@ -4169,6 +5327,24 @@
             "type": "object"
         },
         "IndeedConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "client_id",
+                    "client_secret",
+                    "employer_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4192,13 +5368,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "client_id",
-                "client_secret",
-                "employer_id"
+                "name"
             ]
         },
         "InfluxDBConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "token",
+                    "org",
+                    "bucket"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4231,14 +5423,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "token",
-                "org",
-                "bucket"
+                "name"
             ]
         },
         "IntercomConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token",
+                    "region"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4259,12 +5464,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token",
-                "region"
+                "name"
             ]
         },
         "JiraConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "domain",
+                    "email",
+                    "api_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4294,13 +5515,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "domain",
-                "email",
-                "api_token"
+                "name"
             ]
         },
         "JobtreadConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "grant_key",
+                    "organization_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4321,12 +5556,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "grant_key",
-                "organization_id"
+                "name"
             ]
         },
         "KafkaConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "bootstrap_servers",
+                    "group_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4365,9 +5615,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "bootstrap_servers",
-                "group_id"
+                "name"
             ]
         },
         "KalshiConnection": {
@@ -4395,6 +5643,24 @@
             ]
         },
         "KinesisConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_key_id",
+                    "secret_access_key",
+                    "region"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4418,13 +5684,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_key_id",
-                "secret_access_key",
-                "region"
+                "name"
             ]
         },
         "KlaviyoConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4442,8 +5721,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "LakehouseConfig": {
@@ -4465,6 +5743,22 @@
             ]
         },
         "LinearConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4482,11 +5776,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "LinkedInAdsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token",
+                    "account_ids"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4507,12 +5817,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token",
-                "account_ids"
+                "name"
             ]
         },
         "LumifyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4539,11 +5863,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "MailchimpConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key",
+                    "server"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4564,9 +5904,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key",
-                "server"
+                "name"
             ]
         },
         "ManifoldConnection": {
@@ -4636,6 +5974,22 @@
             ]
         },
         "MondayConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4653,11 +6007,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_token"
+                "name"
             ]
         },
         "MongoAtlasConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4684,14 +6056,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "database"
+                "name"
             ]
         },
         "MongoConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4722,15 +6110,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "MotherduckConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4757,11 +6156,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "token"
+                "name"
             ]
         },
         "MsSQLConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4798,15 +6216,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "MySQLConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4855,15 +6288,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "NotionConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4881,11 +6325,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "OdooConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4927,12 +6387,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "api_key"
+                "name"
             ]
         },
         "OktaConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "domain",
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4953,12 +6428,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "domain",
-                "api_key"
+                "name"
             ]
         },
         "OneLakeConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "workspace_name",
+                    "lakehouse_name"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -4994,24 +6484,40 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "workspace_name",
-                "lakehouse_name"
+                "name"
             ]
         },
         "OracleConnection": {
-            "anyOf": [
-                {
-                    "required": [
-                        "service_name"
-                    ]
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "sid"
-                    ]
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "anyOf": [
+                    {
+                        "required": [
+                            "service_name"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "sid"
+                        ]
+                    }
+                ],
+                "required": [
+                    "username",
+                    "password",
+                    "host"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5035,7 +6541,14 @@
                     "type": "string"
                 },
                 "port": {
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
                 },
                 "service_name": {
                     "type": "string"
@@ -5065,10 +6578,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host"
+                "name"
             ]
         },
         "OutreachConnection": {
@@ -5117,6 +6627,22 @@
             ]
         },
         "PaddleConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5134,11 +6660,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "PayrailsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "client_id",
+                    "client_secret"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5177,12 +6719,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "client_id",
-                "client_secret"
+                "name"
             ]
         },
         "PeeringDBConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5200,11 +6756,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "PersonioConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "client_id",
+                    "client_secret"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5225,12 +6797,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "client_id",
-                "client_secret"
+                "name"
             ]
         },
         "PhantombusterConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5248,11 +6834,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "PinterestConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5270,11 +6871,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token"
+                "name"
             ]
         },
         "PipedriveConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5292,11 +6908,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_token"
+                "name"
             ]
         },
         "PitchAPIConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5326,11 +6957,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "PlanetScaleConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5358,15 +7008,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "PlusVibeAIConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key",
+                    "workspace_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5387,9 +7049,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key",
-                "workspace_id"
+                "name"
             ]
         },
         "PolymarketConnection": {
@@ -5525,6 +7185,26 @@
             ]
         },
         "PostgresConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5570,15 +7250,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "PosthogConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "personal_api_key",
+                    "project_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5602,12 +7294,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "personal_api_key",
-                "project_id"
+                "name"
             ]
         },
         "PrimerConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5625,11 +7331,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "PrivatusConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5653,11 +7374,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "QuickBooksConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "company_id",
+                    "client_id",
+                    "client_secret",
+                    "refresh_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5690,14 +7429,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "company_id",
-                "client_id",
-                "client_secret",
-                "refresh_token"
+                "name"
             ]
         },
         "QuickSightConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "aws_access_key_id",
+                    "aws_secret_access_key",
+                    "aws_session_token",
+                    "aws_region",
+                    "aws_account_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5727,15 +7482,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "aws_access_key_id",
-                "aws_secret_access_key",
-                "aws_session_token",
-                "aws_region",
-                "aws_account_id"
+                "name"
             ]
         },
         "RabbitMQConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "username",
+                    "password"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5768,13 +7536,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "username",
-                "password"
+                "name"
             ]
         },
         "RecurlyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5795,8 +7576,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "RedditAdsConnection": {
@@ -5830,6 +7610,27 @@
             ]
         },
         "RedshiftConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database",
+                    "schema"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5872,16 +7673,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database",
-                "schema"
+                "name"
             ]
         },
         "RevenueCatConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key",
+                    "project_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5902,9 +7714,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key",
-                "project_id"
+                "name"
             ]
         },
         "S3Connection": {
@@ -5959,6 +7769,25 @@
             ]
         },
         "SFTPConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "port",
+                    "username",
+                    "password"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -5985,14 +7814,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "port",
-                "username",
-                "password"
+                "name"
             ]
         },
         "SQLiteConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "path"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6013,8 +7854,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "path"
+                "name"
             ]
         },
         "SageIntacctConnection": {
@@ -6060,6 +7900,23 @@
             ]
         },
         "SailConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "port"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6098,12 +7955,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "port"
+                "name"
             ]
         },
         "SalesforceConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "domain"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6139,11 +8010,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "domain"
+                "name"
             ]
         },
         "SatisMeterConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key",
+                    "project_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6164,12 +8051,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key",
-                "project_id"
+                "name"
             ]
         },
         "SendgridConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6190,11 +8091,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "SharePointConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "tenant_id",
+                    "client_id",
+                    "client_secret",
+                    "hostname",
+                    "site"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6236,15 +8156,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "tenant_id",
-                "client_id",
-                "client_secret",
-                "hostname",
-                "site"
+                "name"
             ]
         },
         "ShopifyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "url",
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6271,12 +8203,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "url",
-                "api_key"
+                "name"
             ]
         },
         "SklikConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6297,11 +8243,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "token"
+                "name"
             ]
         },
         "SlackConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6319,11 +8280,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "SmartsheetConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6344,11 +8320,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token"
+                "name"
             ]
         },
         "SnapchatAdsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "refresh_token",
+                    "client_id",
+                    "client_secret"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6375,39 +8368,52 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "refresh_token",
-                "client_id",
-                "client_secret"
+                "name"
             ]
         },
         "SnowflakeConnection": {
-            "oneOf": [
-                {
-                    "required": [
-                        "password"
-                    ],
-                    "title": "password"
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "private_key_path"
-                    ],
-                    "title": "private_key_path"
-                },
-                {
-                    "required": [
-                        "private_key"
-                    ],
-                    "title": "private_key"
-                },
-                {
-                    "required": [
-                        "token"
-                    ],
-                    "title": "token"
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "oneOf": [
+                    {
+                        "required": [
+                            "password"
+                        ],
+                        "title": "password"
+                    },
+                    {
+                        "required": [
+                            "private_key_path"
+                        ],
+                        "title": "private_key_path"
+                    },
+                    {
+                        "required": [
+                            "private_key"
+                        ],
+                        "title": "private_key"
+                    },
+                    {
+                        "required": [
+                            "token"
+                        ],
+                        "title": "token"
+                    }
+                ],
+                "required": [
+                    "account"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6467,11 +8473,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "account"
+                "name"
             ]
         },
         "SocrataConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "domain",
+                    "app_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6498,12 +8520,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "domain",
-                "app_token"
+                "name"
             ]
         },
         "SolidgateConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "public_key",
+                    "secret_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6524,12 +8561,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "public_key",
-                "secret_key"
+                "name"
             ]
         },
         "SpannerConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "project_id",
+                    "instance_id",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6562,13 +8615,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "project_id",
-                "instance_id",
-                "database"
+                "name"
             ]
         },
         "SparkConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "uri"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6601,11 +8667,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "uri"
+                "name"
             ]
         },
         "SquareConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6626,11 +8707,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token"
+                "name"
             ]
         },
         "StarRocksConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "username"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6678,9 +8775,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "username"
+                "name"
             ]
         },
         "StorageAuth": {
@@ -6735,6 +8830,22 @@
             ]
         },
         "StripeConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6752,11 +8863,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "SumbleConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6774,11 +8900,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "SurveyMonkeyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6799,11 +8940,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token"
+                "name"
             ]
         },
         "SynapseConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6840,31 +9000,43 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "TableauConnection": {
-            "oneOf": [
-                {
-                    "required": [
-                        "username",
-                        "password"
-                    ],
-                    "title": "username_password"
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 },
-                {
-                    "required": [
-                        "personal_access_token_name",
-                        "personal_access_token_secret"
-                    ],
-                    "title": "personal_access_token"
-                }
-            ],
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "oneOf": [
+                    {
+                        "required": [
+                            "username",
+                            "password"
+                        ],
+                        "title": "username_password"
+                    },
+                    {
+                        "required": [
+                            "personal_access_token_name",
+                            "personal_access_token_secret"
+                        ],
+                        "title": "personal_access_token"
+                    }
+                ],
+                "required": [
+                    "host",
+                    "site_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6900,12 +9072,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "site_id"
+                "name"
             ]
         },
         "TikTokAdsConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token",
+                    "advertiser_ids"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6929,12 +9116,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token",
-                "advertiser_ids"
+                "name"
             ]
         },
         "TrelloConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key",
+                    "token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6955,12 +9157,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key",
-                "token"
+                "name"
             ]
         },
         "TrinoConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "port",
+                    "username",
+                    "catalog",
+                    "schema"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -6996,15 +9216,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "port",
-                "username",
-                "catalog",
-                "schema"
+                "name"
             ]
         },
         "TrustpilotConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "business_unit_id",
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7025,12 +9257,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "business_unit_id",
-                "api_key"
+                "name"
             ]
         },
         "TwentyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "host",
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7066,12 +9313,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "host",
-                "api_key"
+                "name"
             ]
         },
         "TwilioConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "account_sid"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7098,11 +9359,27 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "account_sid"
+                "name"
             ]
         },
         "TwoCheckoutConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "merchant_code",
+                    "secret_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7126,12 +9403,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "merchant_code",
-                "secret_key"
+                "name"
             ]
         },
         "TypeformConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7152,11 +9443,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "token"
+                "name"
             ]
         },
         "VerticaConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7202,15 +9512,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "VitallyConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7234,11 +9555,30 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "VitessConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "username",
+                    "password",
+                    "host",
+                    "port",
+                    "database"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7284,15 +9624,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "username",
-                "password",
-                "host",
-                "port",
-                "database"
+                "name"
             ]
         },
         "WiseConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7310,11 +9661,26 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_key"
+                "name"
             ]
         },
         "WistiaConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "access_token"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7344,11 +9710,29 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "access_token"
+                "name"
             ]
         },
         "ZendeskConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_token",
+                    "email",
+                    "oauth_token",
+                    "sub_domain"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7375,14 +9759,28 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "api_token",
-                "email",
-                "oauth_token",
-                "sub_domain"
+                "name"
             ]
         },
         "ZoomConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "client_id",
+                    "client_secret",
+                    "account_id"
+                ]
+            },
             "properties": {
                 "name": {
                     "type": "string"
@@ -7406,10 +9804,7 @@
             "additionalProperties": false,
             "type": "object",
             "required": [
-                "name",
-                "client_id",
-                "client_secret",
-                "account_id"
+                "name"
             ]
         }
     }

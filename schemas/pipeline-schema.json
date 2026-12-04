@@ -1,308 +1,1098 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Pipeline",
-  "type": "object",
-  "properties": {
-    "name": {
-      "type": "string"
-    },
-    "schedule": {
-      "type": "string",
-      "anyOf": [
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Pipeline",
+    "anyOf": [
         {
-          "enum": [
-            "hourly",
-            "daily",
-            "weekly",
-            "monthly",
-            "yearly"
-          ]
-        },
-        {
-          "type": "string",
-          "description": "Cron expression format: minute hour day month weekday.\n\nExamples:\n- `0 20 * * *`: Every day at 8:00 PM\n- `30 17 * * *`: Every day at 5:30 PM\n- `0 20 * * 1-5`: Every weekday at 8:00 PM\n- `0 20 * * 6,7`: Every weekend at 8:00 PM\n- `0 20 10 7 *`: Every July 10th at 8:00 PM\n\nRefer to standard cron documentation for more details."
-        }
-      ],
-      "default": "daily",
-      "description": "Default schedule value"
-    },
-    "default_connections": {
-      "type": "object",
-      "properties": {
-        "google_cloud_platform": {
-          "type": "string"
-        },
-        "snowflake": {
-          "type": "string"
-        },
-        "postgres": {
-          "type": "string"
-        },
-        "redshift": {
-          "type": "string"
-        },
-        "mssql": {
-          "type": "string"
-        },
-        "synapse": {
-          "type": "string"
-        },
-        "mongo": {
-          "type": "string"
-        },
-        "mysql": {
-          "type": "string"
-        },
-        "notion": {
-          "type": "string"
-        },
-        "hana": {
-          "type": "string"
-        },
-        "shopify": {
-          "type": "string"
-        },
-        "gorgias": {
-          "type": "string"
-        },
-        "generic": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": true
-    },
-    "id": {
-      "type": "string"
-    },
-    "start_date": {
-      "type": "string",
-      "default": "2024-07-23",
-      "description": "The start date of the pipeline in YYYY-MM-DD format."
-    },
-    "default_parameters": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "string"
-      }
-    },
-    "notifications": {
-      "type": "object",
-      "properties": {
-        "slack": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "channel": {
-                "type": "string"
-              },
-              "success": {
-                "type": "boolean"
-              },
-              "failure": {
-                "type": "boolean"
-              }
-            },
             "required": [
-              "channel"
+                "name"
             ]
-          }
-        },
-        "ms_teams": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "connection": {
-                "type": "string"
-              },
-              "success": {
-                "type": "boolean"
-              },
-              "failure": {
-                "type": "boolean"
-              }
-            }
-          }
-        },
-        "discord": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "connection": {
-                "type": "string"
-              },
-              "success": {
-                "type": "boolean"
-              },
-              "failure": {
-                "type": "boolean"
-              }
-            }
-          }
-        },
-        "webhook": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "connection": {
-                "type": "string"
-              },
-              "success": {
-                "type": "boolean"
-              },
-              "failure": {
-                "type": "boolean"
-              }
-            }
-          }
-        },
-        "email": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "recipients": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "success": {
-                "type": "boolean"
-              },
-              "failure": {
-                "type": "boolean"
-              }
-            }
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "catchup": {
-      "oneOf": [
-        {
-          "type": "boolean"
         },
         {
-          "type": "string",
-          "enum": [
-            "active",
-            "all"
-          ]
+            "required": [
+                "id"
+            ]
         }
-      ],
-      "default": false,
-      "description": "Backfill missed intervals: true or all for every missed interval, active for only the latest"
-    },
-    "retries": {
-      "type": "integer"
-    },
-    "tags": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Tags applied to every asset in the pipeline"
-    },
-    "domains": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Domains applied to every asset in the pipeline"
-    },
-    "meta": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "string"
-      }
-    },
-    "owner": {
-      "type": "string",
-      "description": "The owner of the pipeline"
-    },
-    "metadata_push": {
-      "type": "object",
-      "properties": {
-        "bigquery": {
-          "type": "boolean"
-        }
-      },
-      "additionalProperties": false
-    },
-    "concurrency": {
-      "type": "integer",
-      "description": "Maximum number of concurrent runs of this pipeline"
-    },
-    "max_active_steps": {
-      "type": "integer",
-      "description": "Maximum number of assets running at once"
-    },
-    "default": {
-      "type": "object",
-      "description": "Default values applied to every asset in the pipeline"
-    },
-    "agent": {
-      "type": "boolean"
-    },
-    "variables": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object"
-      },
-      "description": "Pipeline variables, each defined as a JSON Schema"
-    },
-    "variants": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object"
-      },
-      "description": "Named sets of variable overrides"
-    },
-    "macros": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "fixtures": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
+    ],
+    "properties": {
+        "id": {
             "type": "string"
-          },
-          "asset": {
+        },
+        "name": {
             "type": "string"
-          },
-          "rows": {
-            "type": "array",
+        },
+        "tags": {
+            "$ref": "#/definitions/EmptyStringArray"
+        },
+        "domains": {
+            "$ref": "#/definitions/EmptyStringArray"
+        },
+        "meta": {
+            "$ref": "#/definitions/EmptyStringMap"
+        },
+        "owner": {
+            "type": "string"
+        },
+        "schedule": {
+            "$ref": "#/definitions/Schedule"
+        },
+        "start_date": {
+            "type": "string"
+        },
+        "default_connections": {
+            "$ref": "#/definitions/EmptyStringMap"
+        },
+        "notifications": {
+            "$ref": "#/definitions/Notifications"
+        },
+        "catchup": {
+            "$ref": "#/definitions/CatchupMode"
+        },
+        "metadata_push": {
+            "$ref": "#/definitions/MetadataPush"
+        },
+        "retries": {
+            "type": "integer"
+        },
+        "concurrency": {
+            "type": "integer"
+        },
+        "max_active_steps": {
+            "type": "integer"
+        },
+        "default": {
+            "$ref": "#/definitions/DefaultValues"
+        },
+        "agent": {
+            "type": "boolean"
+        },
+        "variables": {
+            "$ref": "#/definitions/Variables"
+        },
+        "variants": {
+            "$ref": "#/definitions/VariantSet"
+        },
+        "fixtures": {
             "items": {
-              "type": "object"
-            }
-          }
-        },
-        "required": [
-          "name"
-        ]
-      }
-    }
-  },
-  "anyOf": [
-    {
-      "required": [
-        "name"
-      ]
+                "$ref": "#/definitions/Fixture"
+            },
+            "type": "array"
+        }
     },
-    {
-      "required": [
-        "id"
-      ]
+    "additionalProperties": false,
+    "type": "object",
+    "definitions": {
+        "Asset": {
+            "properties": {
+                "uri": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "$ref": "#/definitions/TemplatedBool"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "start_date": {
+                    "type": "string"
+                },
+                "connection": {
+                    "type": "string"
+                },
+                "tags": {
+                    "$ref": "#/definitions/EmptyStringArray"
+                },
+                "domains": {
+                    "$ref": "#/definitions/EmptyStringArray"
+                },
+                "meta": {
+                    "$ref": "#/definitions/EmptyStringMap"
+                },
+                "materialization": {
+                    "$ref": "#/definitions/Materialization"
+                },
+                "depends": {
+                    "items": {
+                        "$ref": "#/definitions/Upstream"
+                    },
+                    "type": "array"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "instance": {
+                    "type": "string"
+                },
+                "owner": {
+                    "type": "string"
+                },
+                "tier": {
+                    "type": "integer"
+                },
+                "parameters": {
+                    "$ref": "#/definitions/ParameterMap"
+                },
+                "secrets": {
+                    "items": {
+                        "$ref": "#/definitions/SecretMapping"
+                    },
+                    "type": "array"
+                },
+                "extends": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "columns": {
+                    "items": {
+                        "$ref": "#/definitions/Column"
+                    },
+                    "type": "array"
+                },
+                "custom_checks": {
+                    "items": {
+                        "$ref": "#/definitions/CustomCheck"
+                    },
+                    "type": "array"
+                },
+                "unit_tests": {
+                    "items": {
+                        "$ref": "#/definitions/UnitTest"
+                    },
+                    "type": "array"
+                },
+                "hooks": {
+                    "$ref": "#/definitions/Hooks"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/EmptyStringMap"
+                },
+                "snowflake": {
+                    "$ref": "#/definitions/SnowflakeConfig"
+                },
+                "athena": {
+                    "$ref": "#/definitions/AthenaConfig"
+                },
+                "bigquery": {
+                    "$ref": "#/definitions/BigQueryConfig"
+                },
+                "clickhouse": {
+                    "$ref": "#/definitions/ClickHouseConfig"
+                },
+                "doris": {
+                    "$ref": "#/definitions/DorisConfig"
+                },
+                "starrocks": {
+                    "$ref": "#/definitions/StarRocksConfig"
+                },
+                "routing": {
+                    "$ref": "#/definitions/RoutingConfig"
+                },
+                "interval_modifiers": {
+                    "$ref": "#/definitions/IntervalModifiers"
+                },
+                "rerun_cooldown": {
+                    "type": "integer"
+                },
+                "retries": {
+                    "type": "integer"
+                },
+                "smart_retries": {
+                    "$ref": "#/definitions/SmartRetriesConfig"
+                },
+                "timeout": {
+                    "type": "integer"
+                },
+                "refresh_restricted": {
+                    "type": "boolean"
+                },
+                "notifications": {
+                    "$ref": "#/definitions/Notifications"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "AthenaConfig": {
+            "properties": {
+                "Location": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "BigQueryConfig": {
+            "properties": {
+                "require_partition_filter": {
+                    "type": "boolean"
+                },
+                "partition_expiration_days": {
+                    "type": "number"
+                },
+                "partition_key_immutable": {
+                    "type": "boolean"
+                },
+                "storage_uri": {
+                    "type": "string"
+                },
+                "cloud_resource_connection": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "CatchupMode": {
+            "anyOf": [
+                {
+                    "type": "boolean"
+                },
+                {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "all"
+                    ]
+                }
+            ]
+        },
+        "ClickHouseConfig": {
+            "properties": {
+                "engine": {
+                    "type": "string"
+                },
+                "order_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "primary_key": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "indexes": {
+                    "items": {
+                        "$ref": "#/definitions/ClickHouseIndex"
+                    },
+                    "type": "array"
+                },
+                "projections": {
+                    "items": {
+                        "$ref": "#/definitions/ClickHouseProjection"
+                    },
+                    "type": "array"
+                },
+                "ttl": {
+                    "type": "string"
+                },
+                "settings": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "ClickHouseIndex": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "expression": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "granularity": {
+                    "type": "integer"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "ClickHouseProjection": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "select": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "Column": {
+            "properties": {
+                "inference": {
+                    "$ref": "#/definitions/ColumnInference"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "source_column": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "mask": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "tags": {
+                    "$ref": "#/definitions/EmptyStringArray"
+                },
+                "primary_key": {
+                    "type": "boolean"
+                },
+                "update_on_merge": {
+                    "type": "boolean"
+                },
+                "merge_sql": {
+                    "type": "string"
+                },
+                "nullable": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "default": {
+                    "type": "string"
+                },
+                "precision": {
+                    "type": "integer"
+                },
+                "scale": {
+                    "type": "integer"
+                },
+                "length": {
+                    "type": "integer"
+                },
+                "collation": {
+                    "type": "string"
+                },
+                "foreign_key": {
+                    "$ref": "#/definitions/ColumnReference"
+                },
+                "owner": {
+                    "type": "string"
+                },
+                "domains": {
+                    "$ref": "#/definitions/EmptyStringArray"
+                },
+                "meta": {
+                    "$ref": "#/definitions/EmptyStringMap"
+                },
+                "extends": {
+                    "type": "string"
+                },
+                "checks": {
+                    "items": {
+                        "$ref": "#/definitions/ColumnCheck"
+                    },
+                    "type": "array"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "ColumnCheck": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "value": {
+                    "$ref": "#/definitions/ColumnCheckValue"
+                },
+                "blocking": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "retries": {
+                    "type": "integer"
+                },
+                "notifications": {
+                    "$ref": "#/definitions/Notifications"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "ColumnCheckValue": {
+            "properties": {
+                "IntArray": {
+                    "items": {
+                        "type": "integer"
+                    },
+                    "type": "array"
+                },
+                "Int": {
+                    "type": "integer"
+                },
+                "Float": {
+                    "type": "number"
+                },
+                "StringArray": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "String": {
+                    "type": "string"
+                },
+                "Bool": {
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "ColumnInference": {
+            "properties": {
+                "provider": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "connection": {
+                    "type": "string"
+                },
+                "prompt": {
+                    "type": "string"
+                },
+                "choices": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "minimum": {
+                    "type": "number"
+                },
+                "maximum": {
+                    "type": "number"
+                },
+                "levels": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "threshold": {
+                    "type": "number"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "ColumnReference": {
+            "properties": {
+                "table": {
+                    "type": "string"
+                },
+                "column": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "CustomCheck": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "blocking": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "query": {
+                    "type": "string"
+                },
+                "retries": {
+                    "type": "integer"
+                },
+                "notifications": {
+                    "$ref": "#/definitions/Notifications"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "DefaultTrueBool": {
+            "type": "boolean"
+        },
+        "DefaultValues": {
+            "type": "object",
+            "description": "Default values applied to every asset in the pipeline."
+        },
+        "DependsColumn": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "usage": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "DiscordNotification": {
+            "properties": {
+                "connection": {
+                    "type": "string"
+                },
+                "success": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "failure": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "DorisConfig": {
+            "properties": {
+                "table_model": {
+                    "type": "string"
+                },
+                "distributed_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "buckets": {
+                    "type": "integer"
+                },
+                "properties": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "EmailNotification": {
+            "properties": {
+                "recipients": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "success": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "failure": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "EmptyStringArray": {
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "EmptyStringMap": {
+            "additionalProperties": {
+                "type": "string"
+            },
+            "type": "object"
+        },
+        "Fixture": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "asset": {
+                    "type": "string"
+                },
+                "rows": {
+                    "$ref": "#/definitions/FixtureRows"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "FixtureRows": {
+            "items": {
+                "type": "object"
+            },
+            "type": "array"
+        },
+        "Hook": {
+            "properties": {
+                "query": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "Hooks": {
+            "properties": {
+                "applicable_type": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "pre": {
+                    "items": {
+                        "$ref": "#/definitions/Hook"
+                    },
+                    "type": "array"
+                },
+                "post": {
+                    "items": {
+                        "$ref": "#/definitions/Hook"
+                    },
+                    "type": "array"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "IntervalModifiers": {
+            "properties": {
+                "start": {
+                    "$ref": "#/definitions/TimeModifier"
+                },
+                "end": {
+                    "$ref": "#/definitions/TimeModifier"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "MSTeamsNotification": {
+            "properties": {
+                "connection": {
+                    "type": "string"
+                },
+                "success": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "failure": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "Materialization": {
+            "properties": {
+                "type": {
+                    "type": "string"
+                },
+                "strategy": {
+                    "type": "string"
+                },
+                "partition_by": {
+                    "type": "string"
+                },
+                "cluster_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "incremental_key": {
+                    "type": "string"
+                },
+                "incremental_predicate": {
+                    "type": "string"
+                },
+                "time_granularity": {
+                    "type": "string"
+                },
+                "table_format": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "MetadataPush": {
+            "properties": {
+                "bigquery": {
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "Notifications": {
+            "properties": {
+                "slack": {
+                    "items": {
+                        "$ref": "#/definitions/SlackNotification"
+                    },
+                    "type": "array"
+                },
+                "ms_teams": {
+                    "items": {
+                        "$ref": "#/definitions/MSTeamsNotification"
+                    },
+                    "type": "array"
+                },
+                "discord": {
+                    "items": {
+                        "$ref": "#/definitions/DiscordNotification"
+                    },
+                    "type": "array"
+                },
+                "webhook": {
+                    "items": {
+                        "$ref": "#/definitions/WebhookNotification"
+                    },
+                    "type": "array"
+                },
+                "email": {
+                    "items": {
+                        "$ref": "#/definitions/EmailNotification"
+                    },
+                    "type": "array"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "ParameterMap": {
+            "type": "object"
+        },
+        "RoutingConfig": {
+            "properties": {
+                "egress_gateway": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "Schedule": {
+            "anyOf": [
+                {
+                    "type": "string",
+                    "enum": [
+                        "hourly",
+                        "daily",
+                        "weekly",
+                        "monthly"
+                    ]
+                },
+                {
+                    "type": "string"
+                }
+            ],
+            "description": "A preset (hourly, daily, weekly, monthly) or a cron expression such as @yearly or 0 6 * * *."
+        },
+        "SecretMapping": {
+            "properties": {
+                "SecretKey": {
+                    "type": "string"
+                },
+                "InjectedKey": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "SlackNotification": {
+            "properties": {
+                "channel": {
+                    "type": "string"
+                },
+                "success": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "failure": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+                "channel"
+            ]
+        },
+        "SmartRetriesConfig": {
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "SnowflakeConfig": {
+            "properties": {
+                "warehouse": {
+                    "type": "string"
+                },
+                "external_volume": {
+                    "type": "string"
+                },
+                "base_location": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "StarRocksConfig": {
+            "properties": {
+                "table_model": {
+                    "type": "string"
+                },
+                "keys": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "buckets": {
+                    "type": "integer"
+                },
+                "order_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "properties": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "TemplatedBool": {
+            "properties": {
+                "Value": {
+                    "type": "boolean"
+                },
+                "Template": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "TimeModifier": {
+            "properties": {
+                "months": {
+                    "type": "integer"
+                },
+                "days": {
+                    "type": "integer"
+                },
+                "hours": {
+                    "type": "integer"
+                },
+                "minutes": {
+                    "type": "integer"
+                },
+                "seconds": {
+                    "type": "integer"
+                },
+                "milliseconds": {
+                    "type": "integer"
+                },
+                "nanoseconds": {
+                    "type": "integer"
+                },
+                "cron_periods": {
+                    "type": "integer"
+                },
+                "template": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "UnitTest": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "inputs": {
+                    "items": {
+                        "$ref": "#/definitions/UnitTestInput"
+                    },
+                    "type": "array"
+                },
+                "fixtures": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "variables": {
+                    "type": "object"
+                },
+                "execution_time": {
+                    "type": "string"
+                },
+                "expected": {
+                    "$ref": "#/definitions/UnitTestExpected"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "UnitTestCTEExpected": {
+            "properties": {
+                "rows": {
+                    "items": {
+                        "type": "object"
+                    },
+                    "type": "array"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "match": {
+                    "type": "string"
+                },
+                "order": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "UnitTestExpected": {
+            "properties": {
+                "rows": {
+                    "items": {
+                        "type": "object"
+                    },
+                    "type": "array"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "match": {
+                    "type": "string"
+                },
+                "order": {
+                    "type": "string"
+                },
+                "ctes": {
+                    "additionalProperties": {
+                        "$ref": "#/definitions/UnitTestCTEExpected"
+                    },
+                    "type": "object"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "UnitTestInput": {
+            "properties": {
+                "asset": {
+                    "type": "string"
+                },
+                "rows": {
+                    "$ref": "#/definitions/FixtureRows"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "Upstream": {
+            "properties": {
+                "type": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/EmptyStringMap"
+                },
+                "columns": {
+                    "items": {
+                        "$ref": "#/definitions/DependsColumn"
+                    },
+                    "type": "array"
+                },
+                "mode": {
+                    "type": "integer"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "Variables": {
+            "additionalProperties": {
+                "type": "object"
+            },
+            "type": "object"
+        },
+        "VariantSet": {
+            "additionalProperties": {
+                "type": "object"
+            },
+            "type": "object"
+        },
+        "WebhookNotification": {
+            "properties": {
+                "connection": {
+                    "type": "string"
+                },
+                "success": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                },
+                "failure": {
+                    "$ref": "#/definitions/DefaultTrueBool"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        }
     }
-  ]
 }
