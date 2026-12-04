@@ -39,6 +39,7 @@ import {
   getConnections,
   getConnectionsListFromSchema,
   getIngestrSourceTables,
+  replaceConnection,
   testConnection,
 } from "../extension/commands/manageConnections";
 import { createEnvironment, deleteEnvironment, updateEnvironment } from "../extension/commands/manageEnvironments";
@@ -1396,41 +1397,28 @@ export class BruinPanel {
             trackEvent("Command Executed", { command: "editConnection", source: "extension" });
             const { oldConnection, newConnection } = message.payload;
             try {
-              // Delete the old connection
-              await deleteConnection(
-                oldConnection.environment,
-                oldConnection.name,
-                this._lastRenderedDocumentUri
-              );
-
-              // Create the new connection
-              await createConnection(
-                newConnection.environment,
-                newConnection.name,
-                newConnection.type,
-                newConnection.credentials,
-                this._lastRenderedDocumentUri
-              );
-
-              // Fetch updated connections list
+              const editError = await replaceConnection(oldConnection, newConnection, this._lastRenderedDocumentUri);
               await getConnections(this._lastRenderedDocumentUri);
-
               this._panel.webview.postMessage({
                 command: "connection-edited-message",
-                payload: { status: "success", message: "Connection updated successfully" },
+                payload:
+                  editError === undefined
+                    ? { status: "success", message: "Connection updated successfully" }
+                    : { status: "error", message: editError },
               });
             } catch (error) {
               console.error("Error editing connection:", error);
               this._panel.webview.postMessage({
                 command: "connection-edited-message",
-                payload: { status: "error", message: "Failed to edit connection" },
+                payload: { status: "error", message: `Failed to edit connection: ${error}` },
               });
             }
             break;
           case "bruin.deleteConnection":
             trackEvent("Command Executed", { command: "deleteConnection", source: "extension" });
             const { name, environment } = message.payload;
-            deleteConnection(environment, name, this._lastRenderedDocumentUri);
+            await deleteConnection(environment, name, this._lastRenderedDocumentUri);
+            await getConnections(this._lastRenderedDocumentUri);
             break;
           case "bruin.createConnection":
             trackEvent("Command Executed", { command: "createConnection", source: "extension" });
