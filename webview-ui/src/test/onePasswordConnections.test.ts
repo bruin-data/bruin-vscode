@@ -1,0 +1,93 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import ConnectionsForm from "@/components/connections/ConnectionsForm.vue";
+import ConnectionList from "@/components/connections/ConnectionList.vue";
+import { generateConnectionConfig } from "@/components/connections/connectionUtility";
+import { useConnectionsStore } from "@/store/bruinStore";
+
+vi.mock("@/utilities/vscode", () => ({
+  vscode: { postMessage: vi.fn(), getState: vi.fn(), setState: vi.fn() },
+}));
+
+const schema = {
+  $defs: {
+    Connections: { properties: { postgres: { items: { $ref: "#/$defs/PostgresConnection" } } } },
+    PostgresConnection: {
+      properties: {
+        name: { type: "string" },
+        host: { type: "string" },
+        password: { type: "string" },
+        port: { type: "integer" },
+        bruin_external_vault: { type: "string" },
+      },
+      required: ["name", "host", "password"],
+    },
+  },
+};
+
+const link = "op://lessmore_dev/dev_analytics_pg";
+
+// Read component state directly (DOM queries are unreliable in this harness).
+const setup = (wrapper: any) => (wrapper.vm as any).$.setupState;
+
+const mountForm = (credentials: Record<string, unknown>) =>
+  mount(ConnectionsForm, {
+    props: {
+      connection: { name: "analytics_pg", type: "postgres", environment: "dev", credentials },
+      isEditing: true,
+      environments: ["dev"],
+    },
+  });
+
+describe("1Password-linked connections", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    useConnectionsStore().updateConnectionsSchema(schema);
+    vi.clearAllMocks();
+  });
+
+  it("never offers the link as a field to type into", () => {
+    const { connectionConfig } = generateConnectionConfig(schema);
+    expect(connectionConfig.postgres.map((field: any) => field.id)).toEqual(["host", "password", "port"]);
+  });
+
+  it("shows the link, doesn't require settings the item holds, and passes the link back on save", () => {
+    const wrapper = mountForm({ host: "db.internal", bruin_external_vault: link });
+
+    expect(wrapper.text()).toContain(`Reads its settings from 1Password: ${link}`);
+    setup(wrapper).submitForm();
+
+    expect(setup(wrapper).validationErrors).toEqual({});
+    const [submitted] = wrapper.emitted("submit")![0] as any[];
+    expect(submitted.credentials).toMatchObject({ host: "db.internal", bruin_external_vault: link });
+  });
+
+  it("still requires settings for a connection without a link", () => {
+    const wrapper = mountForm({ host: "db.internal" });
+
+    expect(wrapper.text()).not.toContain("1Password");
+    setup(wrapper).submitForm();
+
+    expect(setup(wrapper).validationErrors.password).toBe("This field is required");
+    expect(wrapper.emitted("submit")).toBeUndefined();
+  });
+
+  it("marks linked connections in the list", () => {
+    const wrapper = mount(ConnectionList, {
+      props: {
+        environments: ["dev"],
+        connections: [
+          { id: "1", name: "analytics_pg", type: "postgres", environment: "dev", bruin_external_vault: link },
+          { id: "2", name: "plain_pg", type: "postgres", environment: "dev" },
+        ],
+      },
+    });
+
+    const badges = Array.from(wrapper.element.querySelectorAll("span")).filter(
+      (span) => span.textContent?.trim() === "1Password"
+    );
+    expect(badges).toHaveLength(1);
+    expect(badges[0].getAttribute("title")).toBe(`Reads its settings from ${link}`);
+  });
+});

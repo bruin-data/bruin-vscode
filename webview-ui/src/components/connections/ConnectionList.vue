@@ -224,6 +224,12 @@
                   :class="{ 'opacity-80 italic': !connection.name || connection.isEmpty }"
                 >
                   {{ connection.isEmpty ? "No connections" : (connection.name || "undefined") }}
+                  <span
+                    v-if="connection.bruin_external_vault"
+                    class="ml-2 rounded border border-commandCenter-border px-1 text-xs font-sans not-italic text-descriptionFg"
+                    :title="`Reads its settings from ${connection.bruin_external_vault}`"
+                    >1Password</span
+                  >
                 </td>
                 <td class="w-2/5 whitespace-nowrap px-2 py-2 text-sm text-descriptionFg font-mono">
                   {{ connection.isEmpty ? "-" : connection.type }}

@@ -119,40 +119,33 @@ export class BruinDeleteConnection extends BruinCommand {
     return "connections";
   }
   // bruin connections delete --env staging --name MY_SECRET       # Delete a connection
+  // Returns the CLI's error message, or undefined when the connection was deleted.
   public async deleteConnection(
     env: string,
     connectionName: string,
     {
       flags = ["delete", "--env", env, "--name", connectionName],
       ignoresErrors = false,
-    }: BruinCommandOptions = {}
-  ): Promise<void> {
-    console.log(
-      `Attempting to delete connection "${connectionName}" in environment "${env}" with flags:`,
-      flags
-    ); // Debug message
-    await this.run([...flags], { ignoresErrors })
-      .then(
-        () => {
-          // Refresh the connections list
-          console.log(`Successfully deleted connection "${connectionName}".`); // Debug message
-          this.postMessageToPanels(
-            "success",
-            `Connection "${connectionName}" deleted successfully.`
-          );
-        },
-        (error) => {
-          console.error("Error occurred while deleting connection:", error); // Debug message
-          this.postMessageToPanels("error", error);
-        }
-      )
-      .catch((err) => {
-        console.error("Connections delete command error", err);
-      });
+      notify = true,
+    }: BruinCommandOptions & { notify?: boolean } = {}
+  ): Promise<string | undefined> {
+    try {
+      await this.run([...flags], { ignoresErrors });
+    } catch (error) {
+      console.error("Error occurred while deleting connection:", error);
+      if (notify) {
+        this.postMessageToPanels("error", cliErrorMessage(error));
+      }
+      return cliErrorMessage(error);
+    }
+    if (notify) {
+      this.postMessageToPanels("success", `Connection "${connectionName}" deleted successfully.`);
+    }
+    return undefined;
   }
 
   private postMessageToPanels(status: string, message: string | any) {
-    BruinPanel.postMessage("connections-list-after-delete", { status, message });
+    BruinPanel.postMessage("connection-deleted-message", { status, message });
   }
 }
 export class BruinTestConnection extends BruinCommand {
@@ -226,13 +219,14 @@ export class BruinCreateConnection extends BruinCommand {
     return "connections";
   }
 
+  // Returns the CLI's error message, or undefined when the connection was added.
   public async createConnection(
     env: string,
     connectionName: string,
     connectionType: string,
     credentials: any,
-    { ignoresErrors = false }: BruinCommandOptions = {}
-  ): Promise<void> {
+    { ignoresErrors = false, notify = true }: BruinCommandOptions & { notify?: boolean } = {}
+  ): Promise<string | undefined> {
     const credentialsString = JSON.stringify(credentials);
     const flags = [
       "add",
@@ -248,28 +242,29 @@ export class BruinCreateConnection extends BruinCommand {
       "json",
     ];
 
-    await this.run(flags, { ignoresErrors })
-      .then(
-        (result) => {
-          if (!result) {
-            const connection = {
-              name: connectionName,
-              type: connectionType,
-              environment: env,
-              credentials: credentials,
-            };
-            this.postMessageToPanels("success", connection);
-          } else {
-            this.postMessageToPanels("error", JSON.parse(result).error);
-          }
-        },
-        (error) => {
-          this.postMessageToPanels("error", error);
-        }
-      )
-      .catch((err) => {
-        console.error("Connections create command error", err);
-      });
+    let errorMessage: string | undefined;
+    try {
+      const result = await this.run(flags, { ignoresErrors });
+      if (result) {
+        errorMessage = cliErrorMessage(result);
+      }
+    } catch (error) {
+      errorMessage = cliErrorMessage(error);
+    }
+
+    if (notify) {
+      if (errorMessage === undefined) {
+        this.postMessageToPanels("success", {
+          name: connectionName,
+          type: connectionType,
+          environment: env,
+          credentials: credentials,
+        });
+      } else {
+        this.postMessageToPanels("error", errorMessage);
+      }
+    }
+    return errorMessage;
   }
 
   private postMessageToPanels(status: string, message: any) {
@@ -305,4 +300,20 @@ export class BruinGetAllBruinConnections extends BruinCommand {
   private postMessageToPanels(status: string, message: string | any) {
     BruinPanel.postMessage("connections-schema-message", { status, message });
   }
+}
+
+/**
+ * cliErrorMessage is the message a failed CLI call gave: the "error" of its JSON output, or its text.
+ */
+export function cliErrorMessage(error: unknown): string {
+  const text = (error instanceof Error ? error.message : String(error ?? "")).trim();
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed.error === "string") {
+      return parsed.error;
+    }
+  } catch {
+    // Not JSON: the CLI printed the message as text.
+  }
+  return text;
 }
