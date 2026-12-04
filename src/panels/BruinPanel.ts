@@ -1417,7 +1417,8 @@ export class BruinPanel {
           case "bruin.deleteConnection":
             trackEvent("Command Executed", { command: "deleteConnection", source: "extension" });
             const { name, environment } = message.payload;
-            deleteConnection(environment, name, this._lastRenderedDocumentUri);
+            await deleteConnection(environment, name, this._lastRenderedDocumentUri);
+            await getConnections(this._lastRenderedDocumentUri);
             break;
           case "bruin.createConnection":
             trackEvent("Command Executed", { command: "createConnection", source: "extension" });
