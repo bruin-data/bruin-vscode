@@ -65,7 +65,9 @@ import {
   getConnections,
   getConnectionsListFromSchema,
   replaceConnection,
+  runVaultMoveStep,
 } from "../extension/commands/manageConnections";
+import { BruinVaults } from "../bruin/bruinVaults";
 import { lineageCommand } from "../extension/commands/lineageCommand";
 import { BruinInternalParse } from "../bruin/bruinInternalParse";
 import { BruinEnvList } from "../bruin/bruinSelectEnv";
@@ -1256,6 +1258,51 @@ suite("Connection Management Tests", () => {
 
   teardown(() => {
     sinon.restore();
+  });
+
+  suite("runVaultMoveStep", () => {
+    const uri = vscode.Uri.file("path/to/file");
+    const target = { environment: "dev", name: "pg", vault: "op://acme_dev" };
+    let runStub: sinon.SinonStub;
+    let versionStub: sinon.SinonStub;
+
+    setup(() => {
+      runStub = sinon.stub(BruinVaults.prototype as any, "run");
+      versionStub = sinon
+        .stub(bruinUtils.BruinVersionController.prototype, "getVersion")
+        .resolves({ version: "v0.11.846", latest: "v0.11.846" });
+    });
+
+    test("lists vaults, plans as a dry run and moves with --yes, returning the CLI's JSON", async () => {
+      runStub.resolves('{"ok":true}');
+
+      for (const step of ["vaults", "plan", "move"] as const) {
+        assert.deepStrictEqual(await runVaultMoveStep(step, target, uri), { status: "success", data: { ok: true } });
+      }
+      const moveFlags = ["move-to-vault", "--env", "dev", "--name", "pg", "--vault", "op://acme_dev"];
+      assert.deepStrictEqual(runStub.firstCall.args[0], ["vaults", "-o", "json"]);
+      assert.deepStrictEqual(runStub.secondCall.args[0], [...moveFlags, "--dry-run", "-o", "json"]);
+      assert.deepStrictEqual(runStub.thirdCall.args[0], [...moveFlags, "--yes", "-o", "json"]);
+    });
+
+    test("returns the CLI's error message", async () => {
+      runStub.callsFake(() => Promise.reject('{"error":"1Password CLI is not signed in"}'));
+
+      assert.deepStrictEqual(await runVaultMoveStep("move", target, uri), {
+        status: "error",
+        message: "1Password CLI is not signed in",
+      });
+    });
+
+    test("asks for a newer CLI instead of running one without move-to-vault", async () => {
+      versionStub.resolves({ version: "v0.11.844", latest: "v0.11.846" });
+
+      const reply = await runVaultMoveStep("vaults", target, uri);
+
+      assert.strictEqual(reply.status, "unsupported");
+      assert.match(reply.message!, /needs Bruin CLI 0\.11\.845 or newer/);
+      sinon.assert.notCalled(runStub);
+    });
   });
 
   suite("replaceConnection", () => {

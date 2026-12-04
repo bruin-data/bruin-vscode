@@ -22,6 +22,7 @@
         @edit-connection="showConnectionForm"
         @delete-connection="confirmDeleteConnection"
         @duplicate-connection="handleDuplicateConnection"
+        @move-to-vault="connectionToMove = $event"
         @add-environment="handleAddEnvironment"
         @edit-environment="handleEditEnvironment"
         @delete-environment="handleDeleteEnvironment"
@@ -110,6 +111,12 @@
       />
     </div>
 
+    <MoveToVaultDialog
+      v-if="connectionToMove && !settingsOnlyMode"
+      :connection="connectionToMove"
+      @close="connectionToMove = null"
+    />
+
     <DeleteAlert
       v-if="showDeleteAlert && !settingsOnlyMode"
       title="Delete Connection"
@@ -136,6 +143,7 @@ import BruinCLI from "@/components/bruin-settings/BruinCLI.vue";
 import BruinMCPIntegrations from "@/components/bruin-settings/BruinMCPIntegrations.vue";
 import ConnectionsList from "@/components/connections/ConnectionList.vue";
 import ConnectionForm from "@/components/connections/ConnectionsForm.vue";
+import MoveToVaultDialog from "@/components/connections/MoveToVaultDialog.vue";
 import DeleteAlert from "@/components/ui/alerts/AlertWithActions.vue";
 import SimpleErrorAlert from "@/components/ui/alerts/SimpleErrorAlert.vue";
 import { useConnectionsStore } from "@/store/bruinStore";
@@ -168,6 +176,7 @@ const connectionToEdit = ref(null);
 const isEditing = ref(false);
 const showDeleteAlert = ref(false);
 const connectionToDelete = ref(null);
+const connectionToMove = ref(null);
 const formError = ref(null);
 const deleteError = ref(null);
 

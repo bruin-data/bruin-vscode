@@ -733,12 +733,17 @@ export const BACKFILL_MIN_CLI_VERSION = "0.11.624";
  * support them, so local dev builds aren't falsely blocked.
  */
 export async function supportsBackfillFlags(): Promise<boolean> {
+  return cliSupports(BACKFILL_MIN_CLI_VERSION);
+}
+
+// cliSupports reports whether the installed CLI is at least minVersion, allowing unknown and dev builds the same way.
+export async function cliSupports(minVersion: string): Promise<boolean> {
   const info = await getBruinVersion();
   if (!info?.version) {
     return true;
   }
   try {
-    return versionGte(parseVersion(info.version), parseVersion(BACKFILL_MIN_CLI_VERSION));
+    return versionGte(parseVersion(info.version), parseVersion(minVersion));
   } catch {
     return true;
   }

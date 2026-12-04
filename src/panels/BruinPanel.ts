@@ -40,6 +40,7 @@ import {
   getConnectionsListFromSchema,
   getIngestrSourceTables,
   replaceConnection,
+  runVaultMoveStep,
   testConnection,
 } from "../extension/commands/manageConnections";
 import { createEnvironment, deleteEnvironment, updateEnvironment } from "../extension/commands/manageEnvironments";
@@ -1432,6 +1433,21 @@ export class BruinPanel {
             // After creating the connection, fetch the updated list
             await getConnections(this._lastRenderedDocumentUri);
             break;
+          case "bruin.moveToVault": {
+            const { step, environment, name, vault } = message.payload;
+            if (step === "move") {
+              trackEvent("Command Executed", { command: "moveToVault", source: "extension" });
+            }
+            const reply = await runVaultMoveStep(step, { environment, name, vault }, this._lastRenderedDocumentUri);
+            if (step === "move" && reply.status === "success") {
+              await getConnections(this._lastRenderedDocumentUri);
+            }
+            this._panel.webview.postMessage({
+              command: "vault-move-message",
+              payload: { step, environment, name, vault, ...reply },
+            });
+            break;
+          }
           case "bruin.testConnection":
             trackEvent("Command Executed", { command: "testConnection", source: "extension" });
             const connectionData = message.payload;
