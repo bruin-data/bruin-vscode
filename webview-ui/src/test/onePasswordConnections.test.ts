@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { mount } from "@vue/test-utils";
+import { mount, shallowMount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import ConnectionsForm from "@/components/connections/ConnectionsForm.vue";
 import ConnectionList from "@/components/connections/ConnectionList.vue";
+import BruinSettings from "@/components/bruin-settings/BruinSettings.vue";
 import { generateConnectionConfig } from "@/components/connections/connectionUtility";
 import { useConnectionsStore } from "@/store/bruinStore";
 
@@ -107,5 +108,36 @@ describe("1Password-linked connections", () => {
     remove.click();
 
     expect(wrapper.emitted("delete-connection")![0]).toEqual([{ id: "row-1", name: "analytics_pg", environment: "dev" }]);
+  });
+});
+
+describe("deleting connections", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  it("only removes the connection the reply names, and keeps another pending confirmation open", async () => {
+    const store = useConnectionsStore();
+    const first = { id: "1", name: "first_pg", environment: "dev", type: "postgres" };
+    const second = { id: "2", name: "second_pg", environment: "dev", type: "postgres" };
+    const sameNameElsewhere = { id: "3", name: "first_pg", environment: "prod", type: "postgres" };
+    store.connections = [first, second, sameNameElsewhere];
+
+    const wrapper = shallowMount(BruinSettings, { props: { settingsOnlyMode: true } });
+    const state = setup(wrapper);
+    state.connectionToDelete = second;
+    state.showDeleteAlert = true;
+
+    await state.handleConnectionDeleted({ status: "success", message: "deleted", name: "first_pg", environment: "dev" });
+
+    expect(store.connections.map((conn: any) => conn.id)).toEqual(["2", "3"]);
+    expect(state.connectionToDelete).toEqual(second);
+    expect(state.showDeleteAlert).toBe(true);
+
+    await state.handleConnectionDeleted({ status: "success", message: "deleted", name: "second_pg", environment: "dev" });
+
+    expect(store.connections.map((conn: any) => conn.id)).toEqual(["3"]);
+    expect(state.connectionToDelete).toBeNull();
+    expect(state.showDeleteAlert).toBe(false);
   });
 });

@@ -276,11 +276,16 @@ const handleConnectionsList = (payload) => {
 };
 
 const handleConnectionDeleted = async (payload) => {
+  const isDeleted = (conn) => conn?.name === payload.name && conn?.environment === payload.environment;
   if (payload.status === "success") {
     deleteError.value = null;
-    connectionsStore.removeConnection(connectionToDelete.value?.id);
-    showDeleteAlert.value = false;
-    connectionToDelete.value = null;
+    connectionsStore.connections
+      .filter(isDeleted)
+      .forEach((conn) => connectionsStore.removeConnection(conn.id));
+    if (isDeleted(connectionToDelete.value)) {
+      showDeleteAlert.value = false;
+      connectionToDelete.value = null;
+    }
   } else {
     deleteError.value = cliMessage(payload.message);
   }

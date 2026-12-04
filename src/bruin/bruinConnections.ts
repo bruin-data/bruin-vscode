@@ -134,18 +134,23 @@ export class BruinDeleteConnection extends BruinCommand {
     } catch (error) {
       console.error("Error occurred while deleting connection:", error);
       if (notify) {
-        this.postMessageToPanels("error", cliErrorMessage(error));
+        this.postMessageToPanels("error", cliErrorMessage(error), env, connectionName);
       }
       return cliErrorMessage(error);
     }
     if (notify) {
-      this.postMessageToPanels("success", `Connection "${connectionName}" deleted successfully.`);
+      this.postMessageToPanels(
+        "success",
+        `Connection "${connectionName}" deleted successfully.`,
+        env,
+        connectionName
+      );
     }
     return undefined;
   }
 
-  private postMessageToPanels(status: string, message: string | any) {
-    BruinPanel.postMessage("connection-deleted-message", { status, message });
+  private postMessageToPanels(status: string, message: string, environment: string, name: string) {
+    BruinPanel.postMessage("connection-deleted-message", { status, message, environment, name });
   }
 }
 export class BruinTestConnection extends BruinCommand {

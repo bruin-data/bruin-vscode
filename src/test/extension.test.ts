@@ -2025,6 +2025,8 @@ suite("BruinConnections Tests", () => {
     sinon.assert.calledWith(postMessageToPanelsStub, "connection-deleted-message", {
       status: "success",
       message: `Connection "${connectionName}" deleted successfully.`,
+      environment: env,
+      name: connectionName,
     });
   });
 
@@ -2038,6 +2040,8 @@ suite("BruinConnections Tests", () => {
     sinon.assert.calledWith(postMessageToPanelsStub, "connection-deleted-message", {
       status: "error",
       message: stderr,
+      environment: env,
+      name: connectionName,
     });
   });
 
