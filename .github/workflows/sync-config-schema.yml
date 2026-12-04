@@ -1,8 +1,9 @@
 name: Sync config-schema
 
-# Regenerates schemas/config-schema.json from the Bruin CLI (`bruin internal config-schema`),
-# so new connection types and .bruin.yml keys are picked up automatically. Runs daily and
-# on demand; opens a PR when something changed.
+# Regenerates schemas/config-schema.json and schemas/pipeline-schema.json from the Bruin CLI
+# (`bruin internal config-schema` and `pipeline-schema`), so new connection types and
+# .bruin.yml and pipeline.yml keys are picked up automatically. Runs daily and on demand;
+# opens a PR when something changed.
 
 on:
   schedule:
@@ -38,23 +39,27 @@ jobs:
           curl -LsSf "https://raw.githubusercontent.com/bruin-data/bruin/refs/tags/${VERSION}/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Generate config-schema.json from the Bruin CLI
+      - name: Generate the YAML schemas from the Bruin CLI
         run: |
           node <<'EOF'
           const { execFileSync } = require("node:child_process");
           const { writeFileSync } = require("node:fs");
 
-          // The CLI emits "$defs"; the extension's schema uses "definitions".
-          const raw = execFileSync("bruin", ["internal", "config-schema"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-          const { Config, ...definitions } = JSON.parse(raw.replaceAll("#/$defs/", "#/definitions/"))["$defs"] ?? {};
-
-          if (!Config?.properties?.environments || !definitions.Connections?.properties) {
-            throw new Error("Unexpected `bruin internal config-schema` output: $defs.Config or $defs.Connections is missing");
+          // The CLI emits "$defs"; the extension's schemas use "definitions".
+          function generate(command, root, file, check) {
+            const raw = execFileSync("bruin", ["internal", command], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+            const { [root]: top, ...definitions } = JSON.parse(raw.replaceAll("#/$defs/", "#/definitions/"))["$defs"] ?? {};
+            if (!top?.properties || !check(top, definitions)) {
+              throw new Error(`Unexpected \`bruin internal ${command}\` output`);
+            }
+            const schema = { $schema: "http://json-schema.org/draft-07/schema#", title: root, ...top, definitions };
+            writeFileSync(`schemas/${file}`, JSON.stringify(schema, null, 4) + "\n");
+            return definitions;
           }
 
-          const schema = { $schema: "http://json-schema.org/draft-07/schema#", title: "Config", ...Config, definitions };
-          writeFileSync("schemas/config-schema.json", JSON.stringify(schema, null, 4) + "\n");
-          console.log(`Wrote ${Object.keys(definitions.Connections.properties).length} connection types.`);
+          const config = generate("config-schema", "Config", "config-schema.json", (top, defs) => top.properties.environments && defs.Connections?.properties);
+          generate("pipeline-schema", "Pipeline", "pipeline-schema.json", (top) => top.properties.name);
+          console.log(`Wrote ${Object.keys(config.Connections.properties).length} connection types and the pipeline schema.`);
           EOF
 
       - name: Open PR if the schema changed
@@ -62,8 +67,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BASE_BRANCH: ${{ github.ref_name }}
           BRANCH: bot/sync-config-schema
-          TITLE: "chore: sync config-schema.json with Bruin CLI"
-          BODY: "Automated: regenerated config-schema.json from `bruin internal config-schema`."
+          TITLE: "chore: sync YAML schemas with Bruin CLI"
+          BODY: "Automated: regenerated config-schema.json and pipeline-schema.json from `bruin internal config-schema` and `bruin internal pipeline-schema`."
         run: |
           set -euo pipefail
           remote_sha=$(git ls-remote --heads origin "refs/heads/${BRANCH}" | cut -f1)
