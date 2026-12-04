@@ -1,8 +1,8 @@
 name: Sync config-schema
 
-# Regenerates every connection type in schemas/config-schema.json from the Bruin CLI
-# (`bruin internal connections`) on each run, so new types and changed fields are picked
-# up automatically. Runs daily and on demand; opens a PR when something changed.
+# Regenerates schemas/config-schema.json from the Bruin CLI (`bruin internal config-schema`),
+# so new connection types and .bruin.yml keys are picked up automatically. Runs daily and
+# on demand; opens a PR when something changed.
 
 on:
   schedule:
@@ -44,58 +44,17 @@ jobs:
           const { execFileSync } = require("node:child_process");
           const { writeFileSync } = require("node:fs");
 
-          // 1. Ask the CLI for the connection schema. It emits the "$defs" dialect; the
-          //    extension uses "definitions". One text replace converts every $ref.
-          const raw = execFileSync("bruin", ["internal", "connections"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-          const cli = JSON.parse(raw.replaceAll("#/$defs/", "#/definitions/"));
-          const definitions = cli["$defs"]; // every connection def, verbatim from the CLI
+          // The CLI emits "$defs"; the extension's schema uses "definitions".
+          const raw = execFileSync("bruin", ["internal", "config-schema"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+          const { Config, ...definitions } = JSON.parse(raw.replaceAll("#/$defs/", "#/definitions/"))["$defs"] ?? {};
 
-          // Fail early (before writing anything) if the CLI output isn't the shape we expect.
-          if (!definitions || !definitions.Connections || !definitions.Connections.properties) {
-            throw new Error("Unexpected `bruin internal connections` output: $defs.Connections.properties is missing");
+          if (!Config?.properties?.environments || !definitions.Connections?.properties) {
+            throw new Error("Unexpected `bruin internal config-schema` output: $defs.Config or $defs.Connections is missing");
           }
-          const typeCount = Object.keys(definitions.Connections.properties).length;
 
-          // 2. Add the .bruin.yml skeleton the CLI does not emit.
-          definitions.environment = {
-            type: "object",
-            properties: {
-              connections: { $ref: "#/definitions/Connections" },
-              schema_prefix: { type: "string" },
-              config: {
-                type: "object",
-                properties: { full_refresh_restricted: { type: "boolean" } },
-                additionalProperties: false,
-              },
-            },
-            required: ["connections"],
-            additionalProperties: false,
-          };
-          definitions.cloud = {
-            type: "object",
-            properties: { default_team: { type: "string" } },
-            additionalProperties: false,
-          };
-
-          // 3. Wrap it into the full config schema.
-          const schema = {
-            $schema: "http://json-schema.org/draft-07/schema#",
-            title: "Config",
-            type: "object",
-            properties: {
-              default_environment: { type: "string" },
-              selected_environment_name: { type: "string" },
-              selected_environment: { $ref: "#/definitions/environment" },
-              environments: { type: "object", additionalProperties: { $ref: "#/definitions/environment" } },
-              cloud: { $ref: "#/definitions/cloud" },
-            },
-            required: ["environments"],
-            additionalProperties: false,
-            definitions,
-          };
-
+          const schema = { $schema: "http://json-schema.org/draft-07/schema#", title: "Config", ...Config, definitions };
           writeFileSync("schemas/config-schema.json", JSON.stringify(schema, null, 4) + "\n");
-          console.log(`Wrote ${typeCount} connection types.`);
+          console.log(`Wrote ${Object.keys(definitions.Connections.properties).length} connection types.`);
           EOF
 
       - name: Open PR if the schema changed
@@ -104,25 +63,23 @@ jobs:
           BASE_BRANCH: ${{ github.ref_name }}
           BRANCH: bot/sync-config-schema
           TITLE: "chore: sync config-schema.json with Bruin CLI"
-          BODY: "Automated: regenerated config-schema.json from `bruin internal connections`."
+          BODY: "Automated: regenerated config-schema.json from `bruin internal config-schema`."
         run: |
           set -euo pipefail
           remote_sha=$(git ls-remote --heads origin "refs/heads/${BRANCH}" | cut -f1)
           git add -A
           if git diff --cached --quiet; then
-            # Base already matches; drop a leftover bot branch, which closes its PR.
-            if [ -n "$remote_sha" ]; then git push origin --delete "$BRANCH"; fi
+            # Base already matches; close a leftover bot PR.
+            number=$(gh pr list --state open --base "$BASE_BRANCH" --head "$BRANCH" --json number --jq '.[0].number // empty')
+            if [ -n "$number" ]; then gh pr close "$number" --comment "$BASE_BRANCH already matches; nothing to sync."; fi
             exit 0
           fi
 
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -C "$BRANCH"
-          git commit -m "$TITLE"
-          # Compare trees so identical reruns don't push a new commit.
+          # Skip identical reruns, unless the branch was already merged.
           if [ -n "$remote_sha" ]; then git fetch --no-tags --depth=1 origin "$remote_sha"; fi
-          if [ -z "$remote_sha" ] || ! git diff --quiet "$remote_sha" HEAD --; then
-            git push --force-with-lease="refs/heads/${BRANCH}:${remote_sha}" origin "HEAD:refs/heads/${BRANCH}"
+          if [ -z "$remote_sha" ] || ! git diff --cached --quiet "$remote_sha" -- ||
+            [[ $(gh api "repos/${GITHUB_REPOSITORY}/compare/${remote_sha}...$(git rev-parse HEAD)" --jq .status) =~ ^(ahead|identical)$ ]]; then
+            .github/scripts/commit-signed.sh "$BRANCH" "$TITLE" "$remote_sha"
           fi
 
           number=$(gh pr list --state open --base "$BASE_BRANCH" --head "$BRANCH" --json number --jq '.[0].number // empty')
