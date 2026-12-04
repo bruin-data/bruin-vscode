@@ -300,9 +300,9 @@ const validateForm = () => {
     // Validate private key format for Snowflake connections
     if (field.id === "private_key" && form.value[field.id]) {
       const privateKey = form.value[field.id];
-      const hasStandardKey = privateKey.includes("-----BEGIN PRIVATE KEY-----") && 
+      const hasStandardKey = privateKey.includes("-----BEGIN PRIVATE KEY-----") && // gitleaks:allow
                             privateKey.includes("-----END PRIVATE KEY-----");
-      const hasEncryptedKey = privateKey.includes("-----BEGIN ENCRYPTED PRIVATE KEY-----") && 
+      const hasEncryptedKey = privateKey.includes("-----BEGIN ENCRYPTED PRIVATE KEY-----") && // gitleaks:allow
                              privateKey.includes("-----END ENCRYPTED PRIVATE KEY-----");
       
       if (!hasStandardKey && !hasEncryptedKey) {
