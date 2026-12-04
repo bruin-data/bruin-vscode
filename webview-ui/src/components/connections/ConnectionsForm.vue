@@ -285,7 +285,8 @@ const updateField = (fieldId, value) => {
 const validateForm = () => {
   const errors = {};
   formFields.value.forEach((field) => {
-    if (field.required && !form.value[field.id]) {
+    // An unticked true/false setting is a valid answer, not a missing one.
+    if (field.required && field.type !== "boolean" && !form.value[field.id]) {
       if (field.id === "service_account_json") {
         // For service_account_json, check if either file is selected OR text is provided
         if (!selectedFile.value && !form.value.service_account_json) {

@@ -1,9 +1,17 @@
 <template>
   <div class="sm:col-span-4">
-    <label :for="id" class="block text-sm font-medium leading-6 text-editor-fg">
+    <label v-if="type !== 'boolean'" :for="id" class="block text-sm font-medium leading-6 text-editor-fg">
       {{ label }}{{ !required ? " (Optional)" : "" }}
     </label>
-    <div class="mt-2 relative">
+    <vscode-checkbox
+      v-if="type === 'boolean'"
+      :id="id"
+      :checked="isChecked"
+      @change="updateChecked"
+      class="text-sm font-medium text-editor-fg"
+      >{{ label }}</vscode-checkbox
+    >
+    <div v-else class="mt-2 relative">
       <div class="relative" v-if="!service_account.includes(id)">
         <input
           v-if="type === 'text' || type === 'password' || type === 'number'"
@@ -177,10 +185,9 @@ const props = defineProps({
   id: String,
   label: String,
   type: String,
-  modelValue: [String, Number],
-  defaultValue: [String, Number],
+  modelValue: [String, Number, Boolean],
+  defaultValue: [String, Number, Boolean],
   options: Array,
-  defaultValue: [String, Number],
   rows: Number,
   cols: Number,
   required: {
@@ -244,6 +251,16 @@ const formattedErrorMessage = computed(() => {
     return props.errorMessage;
   }
 });
+
+// A true/false setting, which may arrive as text from an older file.
+const isChecked = computed(() => internalValue.value === true || internalValue.value === "true");
+
+const updateChecked = (event) => {
+  const value = Boolean(event.target.checked);
+  internalValue.value = value;
+  emit("update:modelValue", value);
+  emit("clearError");
+};
 
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value;
