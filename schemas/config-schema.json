@@ -1,31 +1,25 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "title": "Config",
-    "type": "object",
     "properties": {
         "default_environment": {
             "type": "string"
         },
-        "selected_environment_name": {
-            "type": "string"
-        },
-        "selected_environment": {
-            "$ref": "#/definitions/environment"
-        },
         "environments": {
-            "type": "object",
             "additionalProperties": {
-                "$ref": "#/definitions/environment"
-            }
+                "$ref": "#/definitions/Environment"
+            },
+            "type": "object"
         },
         "cloud": {
-            "$ref": "#/definitions/cloud"
+            "$ref": "#/definitions/CloudConfig"
         }
     },
+    "additionalProperties": false,
+    "type": "object",
     "required": [
         "environments"
     ],
-    "additionalProperties": false,
     "definitions": {
         "ADLSConnection": {
             "properties": {
@@ -830,6 +824,9 @@
                 },
                 "api_url": {
                     "type": "string"
+                },
+                "team": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
@@ -1167,6 +1164,15 @@
                 "name",
                 "api_token"
             ]
+        },
+        "CloudConfig": {
+            "properties": {
+                "default_team": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
         },
         "CloudflareRadarConnection": {
             "properties": {
@@ -3033,6 +3039,33 @@
                 "name",
                 "api_key"
             ]
+        },
+        "Environment": {
+            "properties": {
+                "connections": {
+                    "$ref": "#/definitions/Connections"
+                },
+                "schema_prefix": {
+                    "type": "string"
+                },
+                "config": {
+                    "$ref": "#/definitions/EnvironmentConfig"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+                "connections"
+            ]
+        },
+        "EnvironmentConfig": {
+            "properties": {
+                "full_refresh_restricted": {
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
         },
         "EspnConnection": {
             "properties": {
@@ -4967,6 +5000,18 @@
             ]
         },
         "OracleConnection": {
+            "anyOf": [
+                {
+                    "required": [
+                        "service_name"
+                    ]
+                },
+                {
+                    "required": [
+                        "sid"
+                    ]
+                }
+            ],
             "properties": {
                 "name": {
                     "type": "string"
@@ -5023,16 +5068,7 @@
                 "name",
                 "username",
                 "password",
-                "host",
-                "port",
-                "service_name",
-                "sid",
-                "role",
-                "ssl",
-                "ssl_verify",
-                "prefetch_rows",
-                "trace_file",
-                "wallet"
+                "host"
             ]
         },
         "OutreachConnection": {
@@ -7375,39 +7411,6 @@
                 "client_secret",
                 "account_id"
             ]
-        },
-        "environment": {
-            "type": "object",
-            "properties": {
-                "connections": {
-                    "$ref": "#/definitions/Connections"
-                },
-                "schema_prefix": {
-                    "type": "string"
-                },
-                "config": {
-                    "type": "object",
-                    "properties": {
-                        "full_refresh_restricted": {
-                            "type": "boolean"
-                        }
-                    },
-                    "additionalProperties": false
-                }
-            },
-            "required": [
-                "connections"
-            ],
-            "additionalProperties": false
-        },
-        "cloud": {
-            "type": "object",
-            "properties": {
-                "default_team": {
-                    "type": "string"
-                }
-            },
-            "additionalProperties": false
         }
     }
 }
