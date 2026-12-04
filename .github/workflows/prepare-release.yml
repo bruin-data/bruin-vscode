@@ -67,11 +67,8 @@ jobs:
           set -euo pipefail
           branch="chore/release-$VERSION"
           title="Bump to $VERSION and add release notes"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "$branch"
-          git commit -am "$title"
-          git push --force origin "HEAD:refs/heads/$branch"
+          git add -A
+          .github/scripts/commit-signed.sh "$branch" "$title"
           if [ -z "$(gh pr list --state open --head "$branch" --json number --jq '.[0].number // empty')" ]; then
             gh pr create --base main --head "$branch" --title "$title" \
               --body "Merging this publishes $VERSION to the VS Code Marketplace and Open VSX."
