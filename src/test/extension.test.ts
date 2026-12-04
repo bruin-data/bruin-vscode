@@ -49,6 +49,7 @@ import {
   BruinCreateConnection,
   BruinDeleteConnection,
   BruinGetAllBruinConnections,
+  cliErrorMessage,
 } from "../bruin/bruinConnections";
 import { BruinPanel } from "../panels/BruinPanel";
 import { LineagePanel } from "../panels/LineagePanel";
@@ -63,6 +64,7 @@ import {
   deleteConnection,
   getConnections,
   getConnectionsListFromSchema,
+  replaceConnection,
 } from "../extension/commands/manageConnections";
 import { lineageCommand } from "../extension/commands/lineageCommand";
 import { BruinInternalParse } from "../bruin/bruinInternalParse";
@@ -1256,6 +1258,77 @@ suite("Connection Management Tests", () => {
     sinon.restore();
   });
 
+  suite("replaceConnection", () => {
+    const uri = vscode.Uri.file("path/to/file");
+    const oldConnection = {
+      id: "row-1",
+      name: "pg",
+      type: "postgres",
+      environment: "dev",
+      credentials: {
+        id: "row-1",
+        name: "pg",
+        type: "postgres",
+        environment: "dev",
+        host: "db.internal",
+        bruin_external_vault: "op://acme_dev/dev_pg",
+      },
+    };
+    const newConnection = {
+      name: "pg",
+      type: "postgres",
+      environment: "dev",
+      credentials: { host: "other", bruin_external_vault: "op://acme_dev/dev_pg" },
+    };
+
+    test("deletes then adds, without the messages that close the form", async () => {
+      const result = await replaceConnection(oldConnection, newConnection, uri);
+
+      assert.strictEqual(result, undefined);
+      sinon.assert.calledOnceWithExactly(deleteConnectionStub, "dev", "pg", { notify: false });
+      sinon.assert.calledOnceWithExactly(createConnectionStub, "dev", "pg", "postgres", newConnection.credentials, {
+        notify: false,
+      });
+    });
+
+    test("adds the original back, link included, when the new one fails", async () => {
+      createConnectionStub.onFirstCall().resolves("port must be a number");
+      createConnectionStub.onSecondCall().resolves(undefined);
+
+      const result = await replaceConnection(oldConnection, newConnection, uri);
+
+      assert.strictEqual(result, "Could not update the connection: port must be a number. The original connection was kept.");
+      sinon.assert.calledTwice(createConnectionStub);
+      assert.deepStrictEqual(createConnectionStub.secondCall.args, [
+        "dev",
+        "pg",
+        "postgres",
+        { host: "db.internal", bruin_external_vault: "op://acme_dev/dev_pg" },
+        { notify: false },
+      ]);
+    });
+
+    test("says when the original couldn't be added back either", async () => {
+      createConnectionStub.resolves("op is not installed");
+
+      const result = await replaceConnection(oldConnection, newConnection, uri);
+
+      assert.strictEqual(
+        result,
+        "Could not update the connection: op is not installed. The original connection could not be added back either: op is not installed"
+      );
+    });
+
+    test("stops when the old connection can't be deleted", async () => {
+      deleteConnectionStub.resolves("connection 'pg' not found");
+
+      const result = await replaceConnection(oldConnection, newConnection, uri);
+
+      assert.strictEqual(result, "Could not update the connection: connection 'pg' not found");
+      sinon.assert.notCalled(createConnectionStub);
+    });
+  });
+
   suite("getConnections", () => {
     test("should call BruinConnections.getConnections with the correct arguments", async () => {
       const lastRenderedDocumentUri = vscode.Uri.file("path/to/file");
@@ -1949,7 +2022,7 @@ suite("BruinConnections Tests", () => {
     const flags = ["delete", "--env", env, "--name", connectionName];
     execFileStub.yields(null, "", "");
     await bruinDeleteConnection.deleteConnection(env, connectionName);
-    sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-after-delete", {
+    sinon.assert.calledWith(postMessageToPanelsStub, "connection-deleted-message", {
       status: "success",
       message: `Connection "${connectionName}" deleted successfully.`,
     });
@@ -1962,10 +2035,40 @@ suite("BruinConnections Tests", () => {
     execFileStub.yields(new Error("Command failed"), "", stderr);
 
     await bruinDeleteConnection.deleteConnection(env, connectionName);
-    sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-after-delete", {
+    sinon.assert.calledWith(postMessageToPanelsStub, "connection-deleted-message", {
       status: "error",
       message: stderr,
     });
+  });
+
+  test("BruinDeleteConnection deleteConnection returns the CLI's error, and posts nothing without notify", async () => {
+    execFileStub.yields(new Error("Command failed"), "", "connection 'x' not found");
+
+    const result = await bruinDeleteConnection.deleteConnection("staging", "x", { notify: false });
+    assert.strictEqual(result, "connection 'x' not found");
+    sinon.assert.notCalled(postMessageToPanelsStub);
+  });
+
+  test("BruinCreateConnection createConnection returns the error of the CLI's JSON output", async () => {
+    execFileStub.yields(null, JSON.stringify({ error: "bruin_external_vault must be a string" }), "");
+
+    const result = await bruinCreateConnection.createConnection("staging", "pg", "postgres", {}, { notify: false });
+    assert.strictEqual(result, "bruin_external_vault must be a string");
+    sinon.assert.notCalled(postMessageToPanelsStub);
+  });
+
+  test("BruinCreateConnection createConnection returns undefined on success", async () => {
+    execFileStub.yields(null, "", "");
+
+    const result = await bruinCreateConnection.createConnection("staging", "pg", "postgres", {});
+    assert.strictEqual(result, undefined);
+  });
+
+  test("cliErrorMessage reads JSON errors and keeps plain text", () => {
+    assert.strictEqual(cliErrorMessage('{"error":"op is not installed"}'), "op is not installed");
+    assert.strictEqual(cliErrorMessage("  plain failure \n"), "plain failure");
+    assert.strictEqual(cliErrorMessage(new Error('{"error":"from an Error"}')), "from an Error");
+    assert.strictEqual(cliErrorMessage(undefined), "");
   });
 
   // BruinCreateConnection Tests
@@ -2092,6 +2195,7 @@ suite("BruinPanel Tests", () => {
   let getConnectionsListFromSchemaStub: sinon.SinonStub;
   let deleteConnectionStub: sinon.SinonStub;
   let createConnectionStub: sinon.SinonStub;
+  let replaceConnectionStub: sinon.SinonStub;
   const mockExtensionUri = vscode.Uri.file("/mock/extension/path");
   const mockDocumentUri = vscode.Uri.file("/mock/document.sql");
 
@@ -2143,6 +2247,7 @@ suite("BruinPanel Tests", () => {
     getConnectionsListFromSchemaStub = sinon.stub();
     deleteConnectionStub = sinon.stub();
     createConnectionStub = sinon.stub();
+    replaceConnectionStub = sinon.stub().resolves(undefined);
     // Stub runInIntegratedTerminal
     runInTerminalStub = sinon.stub(bruinUtils, "runInIntegratedTerminal");
 
@@ -2161,6 +2266,7 @@ suite("BruinPanel Tests", () => {
     sinon.replace(manageConnectionsModule, "getConnectionsListFromSchema", getConnectionsListFromSchemaStub);
     sinon.replace(manageConnectionsModule, "deleteConnection", deleteConnectionStub);
     sinon.replace(manageConnectionsModule, "createConnection", createConnectionStub);
+    sinon.replace(manageConnectionsModule, "replaceConnection", replaceConnectionStub);
   });
 
   teardown(() => {
@@ -2498,14 +2604,35 @@ suite("BruinPanel Tests", () => {
       const messageHandler = (
         windowCreateWebviewPanelStub.returnValues[0].webview.onDidReceiveMessage as sinon.SinonStub
       ).firstCall.args[0];
-      const message = {
-        command: "bruin.editConnection",
-        payload: { oldConnection: {}, newConnection: {} },
-      };
-      await messageHandler(message);
+      const webview = windowCreateWebviewPanelStub.returnValues[0].webview;
+      const oldConnection = { name: "pg", environment: "dev" };
+      const newConnection = { name: "pg2", environment: "dev" };
+      await messageHandler({ command: "bruin.editConnection", payload: { oldConnection, newConnection } });
 
-      assert.ok(deleteConnectionStub.calledOnce, "Delete connection should be called once");
-      assert.ok(createConnectionStub.calledOnce, "Create connection should be called once");
+      sinon.assert.calledOnce(replaceConnectionStub);
+      assert.deepStrictEqual(replaceConnectionStub.firstCall.args.slice(0, 2), [oldConnection, newConnection]);
+      sinon.assert.calledWith(webview.postMessage, {
+        command: "connection-edited-message",
+        payload: { status: "success", message: "Connection updated successfully" },
+      });
+    });
+
+    test("handles bruin.editConnection command that fails", async () => {
+      const messageHandler = (
+        windowCreateWebviewPanelStub.returnValues[0].webview.onDidReceiveMessage as sinon.SinonStub
+      ).firstCall.args[0];
+      const webview = windowCreateWebviewPanelStub.returnValues[0].webview;
+      replaceConnectionStub.resolves("Could not update the connection: bad port. The original connection was kept.");
+
+      await messageHandler({ command: "bruin.editConnection", payload: { oldConnection: {}, newConnection: {} } });
+
+      sinon.assert.calledWith(webview.postMessage, {
+        command: "connection-edited-message",
+        payload: {
+          status: "error",
+          message: "Could not update the connection: bad port. The original connection was kept.",
+        },
+      });
     });
 
     test("handles bruin.deleteConnection command", async () => {

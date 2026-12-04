@@ -19,6 +19,8 @@ export const generateConnectionConfig = (schema: any) => {
       connectionConfig[type] = Object.keys(connectionDef.properties)
         .filter((prop) =>
           prop !== "name" &&
+          // The 1Password link is shown on its own, not as a field to type into.
+          prop !== "bruin_external_vault" &&
           prop !== "service_account_file" &&
           prop !== "use_application_default_credentials" &&
           // Remove deprecated S3 fields only for S3 connections

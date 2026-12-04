@@ -5,6 +5,19 @@
         <h3 id="connection-form-title" class="text-lg font-medium text-editor-fg">
           {{ isEditing ? "Edit Connection" : "New Connection" }}
         </h3>
+        <div
+          v-if="vaultLink"
+          id="connection-vault-link"
+          class="rounded border border-commandCenter-border p-3 text-sm text-editor-fg"
+        >
+          <div>
+            Reads its settings from 1Password:
+            <span class="font-mono">{{ vaultLink }}</span>
+          </div>
+          <div class="mt-1 text-descriptionFg">
+            Leave a setting empty to read it from the item. A setting filled in here must not also be in the item.
+          </div>
+        </div>
         <div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-6">
           <FormField
             v-for="field in formFields"
@@ -106,6 +119,9 @@ watch(defaultEnvironment, (newDefault) => {
 });
 
 const validationErrors = ref({});
+
+// A linked connection reads the settings missing here from its 1Password item, so none of them is required.
+const vaultLink = computed(() => form.value.bruin_external_vault || "");
 const selectedFile = ref(null);
 const serviceAccountInputMethod = ref("file");
 
@@ -282,10 +298,13 @@ const updateField = (fieldId, value) => {
   }
 };
 
+const fixedFieldIds = ["connection_type", "connection_name", "environment"];
+
 const validateForm = () => {
   const errors = {};
   formFields.value.forEach((field) => {
-    if (field.required && !form.value[field.id]) {
+    const required = field.required && (!vaultLink.value || fixedFieldIds.includes(field.id));
+    if (required && !form.value[field.id]) {
       if (field.id === "service_account_json") {
         // For service_account_json, check if either file is selected OR text is provided
         if (!selectedFile.value && !form.value.service_account_json) {
@@ -311,7 +330,7 @@ const validateForm = () => {
   });
   
   // Special validation for Snowflake connections - require either password, private_key or private_key_path
-  if (form.value.connection_type === "snowflake") {
+  if (form.value.connection_type === "snowflake" && !vaultLink.value) {
     const hasPassword = !!form.value.password;
     const hasPrivateKey = !!form.value.private_key;
     const hasPrivateKeyPath = !!form.value.private_key_path;
@@ -373,6 +392,11 @@ const submitForm = () => {
 
   if (supportsDefaultCreds && useDefaultCreds) {
     connectionData.credentials.use_application_default_credentials = true;
+  }
+
+  // Saving rewrites the connection, so its 1Password link has to be passed back or it would be lost.
+  if (vaultLink.value) {
+    connectionData.credentials.bruin_external_vault = vaultLink.value;
   }
 
   emit("submit", connectionData);
