@@ -9,6 +9,12 @@
     </div>
 
     <div v-if="isBruinInstalled && !settingsOnlyMode" class="bg-editorWidget-bg shadow sm:rounded-lg">
+      <SimpleErrorAlert
+        id="connection-delete-error"
+        :errorMessage="deleteError"
+        errorPhase="Delete Connection"
+        @errorClose="deleteError = null"
+      />
       <ConnectionsList
         :connections="connections"
         :environments="environmentsList"
@@ -131,6 +137,7 @@ import BruinMCPIntegrations from "@/components/bruin-settings/BruinMCPIntegratio
 import ConnectionsList from "@/components/connections/ConnectionList.vue";
 import ConnectionForm from "@/components/connections/ConnectionsForm.vue";
 import DeleteAlert from "@/components/ui/alerts/AlertWithActions.vue";
+import SimpleErrorAlert from "@/components/ui/alerts/SimpleErrorAlert.vue";
 import { useConnectionsStore } from "@/store/bruinStore";
 import { vscode } from "@/utilities/vscode";
 import { v4 as uuidv4 } from "uuid";
@@ -162,6 +169,21 @@ const isEditing = ref(false);
 const showDeleteAlert = ref(false);
 const connectionToDelete = ref(null);
 const formError = ref(null);
+const deleteError = ref(null);
+
+// cliMessage is the "error" of a CLI's JSON output, or the message as it came.
+const cliMessage = (message) => {
+  if (typeof message !== "string") {
+    return message?.error || String(message ?? "");
+  }
+  try {
+    const parsed = JSON.parse(message);
+    if (parsed && parsed.error) return parsed.error;
+  } catch (e) {
+    // Not JSON: use the text as it came.
+  }
+  return message;
+};
 const formRef = ref(null);
 
 // Environment states
@@ -254,12 +276,18 @@ const handleConnectionsList = (payload) => {
 };
 
 const handleConnectionDeleted = async (payload) => {
+  const isDeleted = (conn) => conn?.name === payload.name && conn?.environment === payload.environment;
   if (payload.status === "success") {
-    connectionsStore.removeConnection(connectionToDelete.value?.id);
-    showDeleteAlert.value = false;
-    connectionToDelete.value = null;
+    deleteError.value = null;
+    connectionsStore.connections
+      .filter(isDeleted)
+      .forEach((conn) => connectionsStore.removeConnection(conn.id));
+    if (isDeleted(connectionToDelete.value)) {
+      showDeleteAlert.value = false;
+      connectionToDelete.value = null;
+    }
   } else {
-    console.error("Failed to delete connection:", payload.message);
+    deleteError.value = cliMessage(payload.message);
   }
 };
 
@@ -282,28 +310,19 @@ const handleConnectionCreated = (payload) => {
       formError.value = { field: "connection_name", message: error.message };
     }
   } else {
-    formError.value = { field: "connection_name", message: "Failed to add connection" };
+    formError.value = {
+      field: "connection_name",
+      message: `Failed to add connection: ${cliMessage(payload.message)}`,
+    };
   }
 };
 
+// The extension refreshes the list after an edit, so a success only closes the form.
 const handleConnectionEdited = (payload) => {
   if (payload.status === "success") {
-    console.log("Payload received (edited):", payload);
-    if (payload.connection && payload.connection.id) {
-      connectionsStore.updateConnection(payload.connection);
-      closeConnectionForm();
-    } else {
-      formError.value = { field: "connection_name", message: "Failed to update connection: Missing ID" };
-    }
+    closeConnectionForm();
   } else {
-    let errorMessage = payload.message;
-    try {
-        const errorObj = JSON.parse(payload.message);
-        if (errorObj.error) errorMessage = errorObj.error;
-    } catch (e) {
-        // Not a JSON string, use as is
-    }
-    formError.value = { field: "connection_name", message: errorMessage };
+    formError.value = { field: "connection_name", message: cliMessage(payload.message) };
   }
 };
 

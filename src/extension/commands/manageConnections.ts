@@ -92,6 +92,61 @@ export const createConnection = async (
   }
 };
 
+// UI-only fields that come with a connection from the webview and are not settings.
+const connectionUiFields = new Set(["id", "name", "type", "environment", "isEmpty", "credentials"]);
+
+const connectionSettings = (connection: any): Record<string, unknown> => {
+  const settings = { ...(connection?.credentials ?? connection ?? {}) };
+  for (const field of connectionUiFields) {
+    delete settings[field];
+  }
+  return settings;
+};
+
+/**
+ * replaceConnection edits a connection the way the CLI allows, by deleting it and adding it again. If adding the new
+ * one fails, the original is added back, so a failed edit never loses the connection or its 1Password link.
+ * Returns an error message to show, or undefined on success.
+ */
+export const replaceConnection = async (
+  oldConnection: any,
+  newConnection: any,
+  lastRenderedDocumentUri: Uri | undefined
+): Promise<string | undefined> => {
+  const workingDirectory = await getWorkingDirectory(lastRenderedDocumentUri);
+  const deleter = new BruinDeleteConnection(getBruinExecutablePath(), workingDirectory);
+  const deleteError = await deleter.deleteConnection(oldConnection.environment, oldConnection.name, {
+    notify: false,
+  });
+  if (deleteError !== undefined) {
+    return `Could not update the connection: ${deleteError}`;
+  }
+
+  const creator = new BruinCreateConnection(getBruinExecutablePath(), workingDirectory);
+  const createError = await creator.createConnection(
+    newConnection.environment,
+    newConnection.name,
+    newConnection.type,
+    newConnection.credentials,
+    { notify: false }
+  );
+  if (createError === undefined) {
+    return undefined;
+  }
+
+  const restoreError = await creator.createConnection(
+    oldConnection.environment,
+    oldConnection.name,
+    oldConnection.type,
+    connectionSettings(oldConnection),
+    { notify: false }
+  );
+  if (restoreError !== undefined) {
+    return `Could not update the connection: ${createError}. The original connection could not be added back either: ${restoreError}`;
+  }
+  return `Could not update the connection: ${createError}. The original connection was kept.`;
+};
+
 export const testConnection = async ( 
   env: string,
   connectionName: string,
