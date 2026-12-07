@@ -73,6 +73,9 @@
           <p v-if="loadingVaults" id="vault-loading" class="text-sm text-descriptionFg">
             Loading vaults… 1Password may ask you to approve access.
           </p>
+          <p v-if="loadingVaults && waitingLong" class="mt-1 text-xs text-notificationsWarningIcon-fg">
+            {{ approvalHint }}
+          </p>
           <select
             v-else-if="vaults.length"
             id="vault-select"
@@ -91,24 +94,44 @@
           <div
             v-for="conn in connections"
             :key="conn.name"
-            :class="single ? '' : 'rounded border border-commandCenter-border p-3'"
+            :class="single ? '' : 'border-b border-commandCenter-border pb-2 last:border-b-0'"
           >
-            <div v-if="!single" class="flex items-center gap-2">
-              <input
-                type="checkbox"
+            <div v-if="!single" class="flex items-center gap-1.5">
+              <button
+                type="button"
+                :id="`move-details-${conn.name}`"
+                class="text-descriptionFg hover:text-editor-fg p-0.5"
+                :title="expanded.has(conn.name) ? 'Hide details' : 'Show details'"
+                :aria-expanded="expanded.has(conn.name)"
+                @click="toggleDetails(conn.name)"
+              >
+                <span
+                  class="codicon text-xs"
+                  :class="expanded.has(conn.name) ? 'codicon-chevron-down' : 'codicon-chevron-right'"
+                ></span>
+              </button>
+              <vscode-checkbox
                 :id="`move-select-${conn.name}`"
                 :checked="selected.has(conn.name)"
                 :disabled="moving"
-                @change="toggle(conn.name)"
-              />
-              <label :for="`move-select-${conn.name}`" class="font-mono font-medium">{{ conn.name }}</label>
+                class="font-mono text-sm"
+                @change="toggle(conn.name, $event)"
+                >{{ conn.name }}</vscode-checkbox
+              >
               <span class="ml-auto text-xs text-descriptionFg">{{ rowStatus(conn.name) }}</span>
             </div>
-            <template v-if="selected.has(conn.name)">
+            <template v-if="selected.has(conn.name) && (single || expanded.has(conn.name) || rows[conn.name].error || rows[conn.name].moveError)">
               <p v-if="single && rows[conn.name].planning" class="text-descriptionFg">Checking what moves…</p>
-              <p v-if="rows[conn.name].error" class="mt-2 text-errorForeground">{{ rows[conn.name].error }}</p>
-              <p v-if="rows[conn.name].moveError" class="mt-2 text-errorForeground">{{ rows[conn.name].moveError }}</p>
-              <div v-else-if="rows[conn.name].plan" :class="['space-y-3', single ? '' : 'mt-2']">
+              <p v-if="rows[conn.name].error" :class="['mt-2 text-errorForeground', single ? '' : 'ml-6']">
+                {{ rows[conn.name].error }}
+              </p>
+              <p v-if="rows[conn.name].moveError" :class="['mt-2 text-errorForeground', single ? '' : 'ml-6']">
+                {{ rows[conn.name].moveError }}
+              </p>
+              <div
+                v-else-if="rows[conn.name].plan && (single || expanded.has(conn.name))"
+                :class="['space-y-3', single ? '' : 'mt-2 ml-6']"
+              >
                 <p>
                   Item: <span class="font-mono">{{ rows[conn.name].plan.bruin_external_vault }}</span>
                 </p>
@@ -146,6 +169,7 @@
         <p v-if="moving" class="mt-4 text-sm text-descriptionFg">
           Moving… 1Password may ask you to approve access.
         </p>
+        <p v-if="moving && waitingLong" class="mt-1 text-xs text-notificationsWarningIcon-fg">{{ approvalHint }}</p>
       </template>
 
       <p v-if="errorMessage" id="vault-move-error" class="mt-4 text-sm text-errorForeground">{{ errorMessage }}</p>
@@ -240,7 +264,28 @@ const rowStatus = (name) => {
   return "";
 };
 
+// 1Password answers in about a second once access is approved; a longer wait is usually its approval prompt.
+const APPROVAL_HINT_DELAY_MS = 5000;
+const approvalHint =
+  "Still waiting for 1Password. Check for its approval prompt, which can open behind this window, and make sure the 1Password app is unlocked.";
+const waitingLong = ref(false);
+let waitTimer = null;
+
+const watchForApproval = () => {
+  clearTimeout(waitTimer);
+  waitingLong.value = false;
+  waitTimer = setTimeout(() => (waitingLong.value = true), APPROVAL_HINT_DELAY_MS);
+};
+
+const stopWatchingForApproval = () => {
+  clearTimeout(waitTimer);
+  waitingLong.value = false;
+};
+
 const send = (step, name = "", vault = "") => {
+  if (step !== "plan") {
+    watchForApproval();
+  }
   const requestId = uuidv4();
   latest[`${step}:${name}`] = requestId;
   requests[requestId] = { step, name };
@@ -260,12 +305,27 @@ const planSelected = () => {
   selected.value.forEach(planOne);
 };
 
-const toggle = (name) => {
-  const next = new Set(selected.value);
-  if (next.has(name)) {
-    next.delete(name);
-  } else {
+const expanded = ref(new Set());
+
+const toggleDetails = (name) => {
+  const next = new Set(expanded.value);
+  if (!next.delete(name)) {
     next.add(name);
+  }
+  expanded.value = next;
+};
+
+// checkedEvent is the checkbox's change event; without one, the connection's selection is flipped.
+const toggle = (name, checkedEvent) => {
+  const next = new Set(selected.value);
+  const checked = checkedEvent?.target ? Boolean(checkedEvent.target.checked) : !next.has(name);
+  if (checked === next.has(name)) {
+    return;
+  }
+  if (checked) {
+    next.add(name);
+  } else {
+    next.delete(name);
   }
   selected.value = next;
   if (next.has(name) && selectedVault.value) {
@@ -302,6 +362,9 @@ const handleReply = (reply) => {
   const request = requests[reply.requestId];
   if (!request || latest[`${request.step}:${request.name}`] !== reply.requestId) {
     return;
+  }
+  if (request.step !== "plan") {
+    stopWatchingForApproval();
   }
   const succeeded = reply.status === "success";
   const row = rows[request.name];
@@ -378,6 +441,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  clearTimeout(waitTimer);
   window.removeEventListener("message", handleMessage);
   focusedBefore?.focus?.();
 });
