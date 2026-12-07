@@ -1434,17 +1434,22 @@ export class BruinPanel {
             await getConnections(this._lastRenderedDocumentUri);
             break;
           case "bruin.moveToVault": {
-            const { step, environment, name, vault } = message.payload;
+            const { step, environment, name, vault, project, requestId } = message.payload;
             if (step === "move") {
               trackEvent("Command Executed", { command: "moveToVault", source: "extension" });
             }
-            const reply = await runVaultMoveStep(step, { environment, name, vault }, this._lastRenderedDocumentUri);
+            const reply = await runVaultMoveStep(
+              step,
+              { environment, name, vault },
+              this._lastRenderedDocumentUri,
+              project
+            );
             if (step === "move" && reply.status === "success") {
               await getConnections(this._lastRenderedDocumentUri);
             }
             this._panel.webview.postMessage({
               command: "vault-move-message",
-              payload: { step, environment, name, vault, ...reply },
+              payload: { step, requestId, ...reply },
             });
             break;
           }

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { mount } from "@vue/test-utils";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { mount, enableAutoUnmount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import MoveToVaultDialog from "@/components/connections/MoveToVaultDialog.vue";
@@ -12,6 +12,9 @@ vi.mock("@/utilities/vscode", () => ({
 
 const connection = { id: "1", name: "analytics_pg", environment: "dev", type: "postgres" };
 const vault = "op://acme_dev";
+const project = "/work/analytics";
+
+enableAutoUnmount(afterEach);
 
 const plan = {
   environment: "dev",
@@ -30,16 +33,18 @@ const plan = {
 // Read component state directly (DOM queries are unreliable in this harness).
 const setup = (wrapper: any) => (wrapper.vm as any).$.setupState;
 
-const reply = async (payload: Record<string, unknown>) => {
-  window.dispatchEvent(
-    new MessageEvent("message", {
-      data: { command: "vault-move-message", payload: { environment: "dev", name: "analytics_pg", ...payload } },
-    })
-  );
+const sent = () => (vscode.postMessage as any).mock.calls.map(([message]: any[]) => message.payload);
+
+// lastRequest is the latest request sent for a step, whose reply the dialog is waiting for.
+const lastRequest = (step: string) => [...sent()].reverse().find((payload: any) => payload.step === step);
+
+const reply = async (payload: Record<string, unknown>, requestId = lastRequest(payload.step as string)?.requestId) => {
+  window.dispatchEvent(new MessageEvent("message", { data: { command: "vault-move-message", payload: { requestId, ...payload } } }));
   await nextTick();
 };
 
-const sentSteps = () => (vscode.postMessage as any).mock.calls.map(([message]: any[]) => message.payload);
+const withoutId = ({ requestId, ...payload }: any) => payload;
+const sentSteps = () => sent().map(withoutId);
 
 describe("Move to 1Password dialog", () => {
   beforeEach(() => {
@@ -48,12 +53,12 @@ describe("Move to 1Password dialog", () => {
 
   it("lists the vaults, plans the move in the only vault, and moves on confirm", async () => {
     const wrapper = mount(MoveToVaultDialog, { props: { connection } });
-    expect(sentSteps()).toEqual([{ step: "vaults", environment: "dev", name: "analytics_pg", vault: "" }]);
+    expect(sentSteps()).toEqual([{ step: "vaults", environment: "dev", name: "analytics_pg", vault: "", project: "" }]);
 
-    await reply({ step: "vaults", vault: "", status: "success", data: [{ id: "q2w3e4", name: "acme_dev", uri: vault }] });
-    expect(sentSteps()[1]).toEqual({ step: "plan", environment: "dev", name: "analytics_pg", vault });
+    await reply({ step: "vaults", status: "success", project, data: [{ id: "q2w3e4", name: "acme_dev", uri: vault }] });
+    expect(sentSteps()[1]).toEqual({ step: "plan", environment: "dev", name: "analytics_pg", vault, project });
 
-    await reply({ step: "plan", vault, status: "success", data: plan });
+    await reply({ step: "plan", status: "success", data: plan });
     const planText = wrapper.element.querySelector("#vault-move-plan")!.textContent;
     expect(planText).toContain("op://acme_dev/dev_analytics_pg");
     expect(planText).toContain("attaches keys/analytics.p8");
@@ -61,12 +66,11 @@ describe("Move to 1Password dialog", () => {
     expect(setup(wrapper).canMove).toBe(true);
 
     setup(wrapper).move();
-    expect(sentSteps()[2]).toEqual({ step: "move", environment: "dev", name: "analytics_pg", vault });
+    expect(sentSteps()[2]).toEqual({ step: "move", environment: "dev", name: "analytics_pg", vault, project });
     expect(setup(wrapper).canMove).toBe(false);
 
     await reply({
       step: "move",
-      vault,
       status: "success",
       data: { status: "success", bruin_external_vault: plan.bruin_external_vault, attached: ["keys/analytics.p8"], warnings: [] },
     });
@@ -82,8 +86,8 @@ describe("Move to 1Password dialog", () => {
     const wrapper = mount(MoveToVaultDialog, { props: { connection } });
     await reply({
       step: "vaults",
-      vault: "",
       status: "success",
+      project,
       data: [
         { id: "a", name: "acme_dev", uri: vault },
         { id: "b", name: "Private", uri: "op://Private" },
@@ -96,23 +100,58 @@ describe("Move to 1Password dialog", () => {
 
   it("shows why it can't move, such as an older CLI, and offers no move", async () => {
     const wrapper = mount(MoveToVaultDialog, { props: { connection } });
-    await reply({ step: "vaults", vault: "", status: "unsupported", message: "Update it with \"bruin upgrade\"." });
+    await reply({ step: "vaults", status: "unsupported", message: "Update it with \"bruin upgrade\"." });
 
     expect(wrapper.element.querySelector("#vault-move-error")!.textContent).toContain("bruin upgrade");
     expect(setup(wrapper).canMove).toBe(false);
   });
 
-  it("ignores replies for another connection or a vault no longer selected", async () => {
+  it("only takes the reply to the latest request, so an older plan never replaces a newer one", async () => {
     const wrapper = mount(MoveToVaultDialog, { props: { connection } });
-    await reply({ step: "vaults", vault: "", status: "success", data: [{ id: "a", name: "acme_dev", uri: vault }] });
+    await reply({
+      step: "vaults",
+      status: "success",
+      project,
+      data: [
+        { id: "a", name: "acme_dev", uri: vault },
+        { id: "b", name: "Private", uri: "op://Private" },
+      ],
+    });
+    const state = setup(wrapper);
 
-    await reply({ step: "plan", vault: "op://Private", status: "success", data: plan });
-    await reply({ step: "plan", vault, name: "other_pg", status: "success", data: plan });
-    expect(setup(wrapper).plan).toBeNull();
+    state.selectedVault = vault;
+    state.planMove();
+    const first = lastRequest("plan").requestId;
+    state.selectedVault = "op://Private";
+    state.planMove();
+    state.selectedVault = vault;
+    state.planMove();
 
-    await reply({ step: "plan", vault, status: "error", message: "connection 'analytics_pg' is already linked" });
-    expect(setup(wrapper).errorMessage).toBe("connection 'analytics_pg' is already linked");
-    expect(setup(wrapper).canMove).toBe(false);
+    await reply({ step: "plan", status: "success", data: plan }, first);
+    await reply({ step: "plan", status: "success", data: plan }, "from-a-closed-dialog");
+    expect(state.plan).toBeNull();
+    expect(state.planning).toBe(true);
+
+    await reply({ step: "plan", status: "error", message: "connection 'analytics_pg' is already linked" });
+    expect(state.errorMessage).toBe("connection 'analytics_pg' is already linked");
+    expect(state.planning).toBe(false);
+    expect(state.canMove).toBe(false);
+  });
+
+  it("is a modal: focused on open, Escape closes it, but not while moving", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connection }, attachTo: document.body });
+    await nextTick();
+    const dialog = wrapper.element.querySelector("[role='dialog']") as HTMLElement;
+    expect(dialog.getAttribute("aria-labelledby")).toBe("move-to-vault-title");
+    expect(document.activeElement).toBe(dialog);
+
+    setup(wrapper).moving = true;
+    dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(wrapper.emitted("close")).toBeUndefined();
+
+    setup(wrapper).moving = false;
+    dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(wrapper.emitted("close")).toHaveLength(1);
   });
 });
 

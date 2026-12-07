@@ -1,7 +1,15 @@
 <template>
   <div id="move-to-vault-dialog" class="fixed inset-0 flex items-center justify-center bg-editor-bg bg-opacity-75">
-    <div class="bg-editorWidget-bg rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <h3 class="text-lg font-medium text-editor-fg">Move to 1Password</h3>
+    <div
+      ref="dialogRef"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="move-to-vault-title"
+      tabindex="-1"
+      class="bg-editorWidget-bg rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto focus:outline-none"
+      @keydown="handleKeydown"
+    >
+      <h3 id="move-to-vault-title" class="text-lg font-medium text-editor-fg">Move to 1Password</h3>
       <p class="mt-1 text-sm text-descriptionFg">
         Creates a 1Password item with the settings of
         <span class="font-mono text-editor-fg">{{ connection.name }}</span> ({{ connection.environment }}) and links
@@ -92,7 +100,7 @@
       <p v-if="errorMessage" id="vault-move-error" class="mt-4 text-sm text-errorForeground">{{ errorMessage }}</p>
 
       <div class="mt-6 flex justify-end gap-2">
-        <vscode-button appearance="secondary" :disabled="moving" @click="$emit('close')">
+        <vscode-button appearance="secondary" :disabled="moving" @click="close">
           {{ moved ? "Close" : "Cancel" }}
         </vscode-button>
         <vscode-button v-if="!moved" id="vault-move-confirm" :disabled="!canMove" @click="move">Move</vscode-button>
@@ -102,13 +110,14 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { v4 as uuidv4 } from "uuid";
 import { vscode } from "@/utilities/vscode";
 
 const props = defineProps({
   connection: { type: Object, required: true },
 });
-defineEmits(["close"]);
+const emit = defineEmits(["close"]);
 
 const vaults = ref([]);
 const loadingVaults = ref(true);
@@ -118,16 +127,32 @@ const planning = ref(false);
 const moving = ref(false);
 const moved = ref(null);
 const errorMessage = ref("");
+const dialogRef = ref(null);
+
+// The project the vaults were listed for; planning and moving use it even if another project's file is opened meanwhile.
+const project = ref("");
+// Only the reply to the latest request of each step counts, so an older plan never replaces a newer one.
+const latestRequest = {};
 
 const fileName = (path) => path.split(/[\\/]/).pop();
 
 const canMove = computed(() => !!plan.value?.moves?.length && !planning.value && !moving.value);
 
-const send = (step, vault = "") =>
+const send = (step, vault = "") => {
+  const requestId = uuidv4();
+  latestRequest[step] = requestId;
   vscode.postMessage({
     command: "bruin.moveToVault",
-    payload: { step, environment: props.connection.environment, name: props.connection.name, vault },
+    payload: {
+      step,
+      requestId,
+      environment: props.connection.environment,
+      name: props.connection.name,
+      vault,
+      project: project.value,
+    },
   });
+};
 
 const planMove = () => {
   plan.value = null;
@@ -142,10 +167,14 @@ const move = () => {
   send("move", selectedVault.value);
 };
 
+const close = () => {
+  if (!moving.value) {
+    emit("close");
+  }
+};
+
 const handleReply = (reply) => {
-  const forThisConnection = reply.environment === props.connection.environment && reply.name === props.connection.name;
-  // A plan for a vault that is no longer selected is stale.
-  if (!forThisConnection || (reply.step !== "vaults" && reply.vault !== selectedVault.value)) {
+  if (!reply.requestId || reply.requestId !== latestRequest[reply.step]) {
     return;
   }
   const succeeded = reply.status === "success";
@@ -155,6 +184,7 @@ const handleReply = (reply) => {
   switch (reply.step) {
     case "vaults":
       loadingVaults.value = false;
+      project.value = reply.project || "";
       vaults.value = succeeded && Array.isArray(reply.data) ? reply.data : [];
       if (vaults.value.length === 1) {
         selectedVault.value = vaults.value[0].uri;
@@ -178,13 +208,49 @@ const handleMessage = (event) => {
   }
 };
 
+const focusable = () =>
+  Array.from(
+    dialogRef.value?.querySelectorAll("select, vscode-button, button, [tabindex]:not([tabindex='-1'])") ?? []
+  ).filter((element) => !element.hasAttribute("disabled"));
+
+// Keeps Tab inside the dialog and closes it with Escape, like a modal.
+const handleKeydown = (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    close();
+    return;
+  }
+  if (event.key !== "Tab") {
+    return;
+  }
+  const elements = focusable();
+  if (elements.length === 0) {
+    event.preventDefault();
+    return;
+  }
+  const first = elements[0];
+  const last = elements[elements.length - 1];
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.value)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+};
+
+let focusedBefore = null;
+
 onMounted(() => {
+  focusedBefore = document.activeElement;
   window.addEventListener("message", handleMessage);
   send("vaults");
+  nextTick(() => dialogRef.value?.focus());
 });
 
 onUnmounted(() => {
   window.removeEventListener("message", handleMessage);
+  focusedBefore?.focus?.();
 });
 </script>
 
