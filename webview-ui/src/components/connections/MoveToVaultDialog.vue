@@ -11,34 +11,59 @@
     >
       <h3 id="move-to-vault-title" class="text-lg font-medium text-editor-fg">Move to 1Password</h3>
       <p class="mt-1 text-sm text-descriptionFg">
-        Creates a 1Password item with the settings of
-        <span class="font-mono text-editor-fg">{{ connection.name }}</span> ({{ connection.environment }}) and links
-        the connection to it.
+        <template v-if="single">
+          Creates a 1Password item with the settings of
+          <span class="font-mono text-editor-fg">{{ connections[0].name }}</span> ({{ environment }}) and links the
+          connection to it.
+        </template>
+        <template v-else>
+          Creates a 1Password item for each selected connection of
+          <span class="font-mono text-editor-fg">{{ environment }}</span> and links the connection to it.
+        </template>
       </p>
 
-      <div v-if="moved" id="vault-move-done" class="mt-4 text-sm text-editor-fg">
+      <div v-if="done" id="vault-move-done" class="mt-4 text-sm text-editor-fg">
         <p class="flex items-center gap-1.5 font-medium">
-          <span class="codicon codicon-pass-filled text-status-success-fg"></span>Moved to 1Password
+          <span class="codicon codicon-pass-filled text-status-success-fg"></span>{{ doneTitle }}
         </p>
-        <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
-          <dt class="text-descriptionFg">Link</dt>
-          <dd class="font-mono truncate" :title="moved.bruin_external_vault">{{ moved.bruin_external_vault }}</dd>
-          <template v-if="moved.attached?.length">
-            <dt class="text-descriptionFg">Attached</dt>
-            <dd class="font-mono truncate">
-              <span v-for="(file, i) in moved.attached" :key="file" :title="file"
-                >{{ fileName(file) }}<span v-if="i < moved.attached.length - 1">, </span></span
-              >
+        <div v-for="name in attempted" :key="name" class="mt-3">
+          <dl v-if="rows[name].moved" class="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
+            <template v-if="!single">
+              <dt class="text-descriptionFg">Connection</dt>
+              <dd class="font-mono truncate">{{ name }}</dd>
+            </template>
+            <dt class="text-descriptionFg">Link</dt>
+            <dd class="font-mono truncate" :title="rows[name].moved.bruin_external_vault">
+              {{ rows[name].moved.bruin_external_vault }}
             </dd>
-          </template>
-        </dl>
-        <p v-if="moved.attached?.length" class="mt-3 text-xs text-descriptionFg">
-          The connection no longer reads the local {{ moved.attached.length === 1 ? "file" : "files" }}. Delete
-          {{ moved.attached.length === 1 ? "it" : "them" }} only if nothing else uses
-          {{ moved.attached.length === 1 ? "it" : "them" }}.
+            <template v-if="rows[name].moved.attached?.length">
+              <dt class="text-descriptionFg">Attached</dt>
+              <dd class="font-mono truncate">
+                <span v-for="(file, i) in rows[name].moved.attached" :key="file" :title="file"
+                  >{{ fileName(file) }}<span v-if="i < rows[name].moved.attached.length - 1">, </span></span
+                >
+              </dd>
+            </template>
+          </dl>
+          <p v-else class="text-errorForeground">
+            <span class="codicon codicon-error text-xs mr-1"></span><span class="font-mono">{{ name }}</span>:
+            {{ rows[name].moveError }}
+          </p>
+          <p
+            v-for="warning in rows[name].moved?.warnings || []"
+            :key="warning"
+            class="mt-1 text-xs text-notificationsWarningIcon-fg"
+          >
+            {{ warning }}
+          </p>
+        </div>
+        <p v-for="name in skipped" :key="name" class="mt-3 text-errorForeground">
+          <span class="codicon codicon-error text-xs mr-1"></span><span class="font-mono">{{ name }}</span>:
+          {{ rows[name].error || "nothing in it can move to 1Password" }}
         </p>
-        <p v-for="warning in moved.warnings || []" :key="warning" class="mt-2 text-xs text-notificationsWarningIcon-fg">
-          {{ warning }}
+        <p v-if="attachedCount" class="mt-3 text-xs text-descriptionFg">
+          Moved connections no longer read the local {{ attachedCount === 1 ? "file" : "files" }}. Delete
+          {{ attachedCount === 1 ? "it" : "them" }} only if nothing else uses {{ attachedCount === 1 ? "it" : "them" }}.
         </p>
       </div>
 
@@ -53,7 +78,7 @@
             id="vault-select"
             v-model="selectedVault"
             :disabled="moving"
-            @change="planMove"
+            @change="planSelected"
             class="block bg-input-background w-full rounded-md border-0 py-1.5 px-2 text-input-foreground shadow-sm ring-1 ring-inset ring-editor-border focus:ring-2 focus:ring-inset focus:ring-accent sm:text-sm"
           >
             <option value="" disabled>Select a vault</option>
@@ -62,34 +87,60 @@
           <p v-else-if="!errorMessage" class="text-sm text-descriptionFg">1Password returned no vaults you can use.</p>
         </div>
 
-        <p v-if="planning" class="mt-4 text-sm text-descriptionFg">Checking what moves…</p>
-
-        <div v-if="plan" id="vault-move-plan" class="mt-4 text-sm text-editor-fg space-y-3">
-          <p>
-            Item: <span class="font-mono">{{ plan.bruin_external_vault }}</span>
-          </p>
-          <div v-if="plan.moves.length">
-            <h4 class="font-medium">Moves to the item</h4>
-            <ul class="mt-1 space-y-0.5">
-              <li v-for="setting in plan.moves" :key="setting.name" class="text-descriptionFg">
-                <span class="font-mono text-editor-fg">{{ setting.name }}</span>
-                <span v-if="setting.secret" class="codicon codicon-lock text-xs ml-1" title="Secret"></span>
-                <span v-if="setting.file"> — attaches <span class="font-mono">{{ setting.file }}</span></span>
-              </li>
-            </ul>
+        <div v-if="selectedVault" id="vault-move-plan" class="mt-4 text-sm text-editor-fg space-y-3">
+          <div
+            v-for="conn in connections"
+            :key="conn.name"
+            :class="single ? '' : 'rounded border border-commandCenter-border p-3'"
+          >
+            <div v-if="!single" class="flex items-center gap-2">
+              <input
+                type="checkbox"
+                :id="`move-select-${conn.name}`"
+                :checked="selected.has(conn.name)"
+                :disabled="moving"
+                @change="toggle(conn.name)"
+              />
+              <label :for="`move-select-${conn.name}`" class="font-mono font-medium">{{ conn.name }}</label>
+              <span class="ml-auto text-xs text-descriptionFg">{{ rowStatus(conn.name) }}</span>
+            </div>
+            <template v-if="selected.has(conn.name)">
+              <p v-if="single && rows[conn.name].planning" class="text-descriptionFg">Checking what moves…</p>
+              <p v-if="rows[conn.name].error" class="mt-2 text-errorForeground">{{ rows[conn.name].error }}</p>
+              <p v-if="rows[conn.name].moveError" class="mt-2 text-errorForeground">{{ rows[conn.name].moveError }}</p>
+              <div v-else-if="rows[conn.name].plan" :class="['space-y-3', single ? '' : 'mt-2']">
+                <p>
+                  Item: <span class="font-mono">{{ rows[conn.name].plan.bruin_external_vault }}</span>
+                </p>
+                <div v-if="rows[conn.name].plan.moves.length">
+                  <h4 class="font-medium">Moves to the item</h4>
+                  <ul class="mt-1 space-y-0.5">
+                    <li v-for="setting in rows[conn.name].plan.moves" :key="setting.name" class="text-descriptionFg">
+                      <span class="font-mono text-editor-fg">{{ setting.name }}</span>
+                      <span v-if="setting.secret" class="codicon codicon-lock text-xs ml-1" title="Secret"></span>
+                      <span v-if="setting.file"> — attaches <span class="font-mono">{{ setting.file }}</span></span>
+                    </li>
+                  </ul>
+                </div>
+                <p v-else>Nothing here can move to 1Password.</p>
+                <div v-if="rows[conn.name].plan.stays.length">
+                  <h4 class="font-medium">Stays in .bruin.yml</h4>
+                  <ul class="mt-1 space-y-0.5">
+                    <li v-for="setting in rows[conn.name].plan.stays" :key="setting.name" class="text-descriptionFg">
+                      <span class="font-mono text-editor-fg">{{ setting.name }}</span>: {{ setting.reason }}
+                    </li>
+                  </ul>
+                </div>
+                <p
+                  v-for="warning in rows[conn.name].plan.warnings || []"
+                  :key="warning"
+                  class="text-notificationsWarningIcon-fg"
+                >
+                  {{ warning }}
+                </p>
+              </div>
+            </template>
           </div>
-          <p v-else>Nothing here can move to 1Password.</p>
-          <div v-if="plan.stays.length">
-            <h4 class="font-medium">Stays in .bruin.yml</h4>
-            <ul class="mt-1 space-y-0.5">
-              <li v-for="setting in plan.stays" :key="setting.name" class="text-descriptionFg">
-                <span class="font-mono text-editor-fg">{{ setting.name }}</span>: {{ setting.reason }}
-              </li>
-            </ul>
-          </div>
-          <p v-for="warning in plan.warnings || []" :key="warning" class="text-notificationsWarningIcon-fg">
-            {{ warning }}
-          </p>
         </div>
 
         <p v-if="moving" class="mt-4 text-sm text-descriptionFg">
@@ -101,70 +152,144 @@
 
       <div class="mt-6 flex justify-end gap-2">
         <vscode-button appearance="secondary" :disabled="moving" @click="close">
-          {{ moved ? "Close" : "Cancel" }}
+          {{ done ? "Close" : "Cancel" }}
         </vscode-button>
-        <vscode-button v-if="!moved" id="vault-move-confirm" :disabled="!canMove" @click="move">Move</vscode-button>
+        <vscode-button v-if="!done" id="vault-move-confirm" :disabled="!canMove" @click="move">
+          {{ single ? "Move" : `Move ${ready.length}` }}
+        </vscode-button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from "vue";
 import { v4 as uuidv4 } from "uuid";
 import { vscode } from "@/utilities/vscode";
 
 const props = defineProps({
-  connection: { type: Object, required: true },
+  // Connections of one environment that aren't linked yet.
+  connections: { type: Array, required: true },
 });
 const emit = defineEmits(["close"]);
+
+const environment = computed(() => props.connections[0]?.environment);
+const single = computed(() => props.connections.length === 1);
 
 const vaults = ref([]);
 const loadingVaults = ref(true);
 const selectedVault = ref("");
-const plan = ref(null);
-const planning = ref(false);
+const selected = ref(new Set(props.connections.map((conn) => conn.name)));
+const rows = reactive(
+  Object.fromEntries(
+    props.connections.map((conn) => [conn.name, { planning: false, plan: null, error: "", moved: null, moveError: "" }])
+  )
+);
+const queue = ref([]);
 const moving = ref(false);
-const moved = ref(null);
+const attempted = ref([]);
 const errorMessage = ref("");
 const dialogRef = ref(null);
 
 // The project the vaults were listed for; planning and moving use it even if another project's file is opened meanwhile.
 const project = ref("");
-// Only the reply to the latest request of each step counts, so an older plan never replaces a newer one.
-const latestRequest = {};
+// Only the reply to the latest request of each step and connection counts, so an older plan never replaces a newer one.
+const requests = {};
+const latest = {};
 
 const fileName = (path) => path.split(/[\\/]/).pop();
 
-const canMove = computed(() => !!plan.value?.moves?.length && !planning.value && !moving.value);
+const ready = computed(() =>
+  props.connections
+    .map((conn) => conn.name)
+    .filter((name) => selected.value.has(name) && rows[name].plan?.moves?.length && !rows[name].moved)
+);
+const planning = computed(() => [...selected.value].some((name) => rows[name].planning));
+const canMove = computed(() => ready.value.length > 0 && !planning.value && !moving.value);
+const movedCount = computed(() => attempted.value.filter((name) => rows[name].moved).length);
+const done = computed(() => !moving.value && movedCount.value > 0);
+// Checked connections that never got to move, because planning failed or nothing in them can move.
+const skipped = computed(() =>
+  props.connections
+    .map((conn) => conn.name)
+    .filter(
+      (name) =>
+        selected.value.has(name) &&
+        !attempted.value.includes(name) &&
+        (rows[name].error || (rows[name].plan && !rows[name].plan.moves.length))
+    )
+);
+const doneTitle = computed(() =>
+  single.value
+    ? "Moved to 1Password"
+    : `Moved ${movedCount.value} of ${attempted.value.length + skipped.value.length} connections to 1Password`
+);
+const attachedCount = computed(() =>
+  attempted.value.reduce((count, name) => count + (rows[name].moved?.attached?.length ?? 0), 0)
+);
 
-const send = (step, vault = "") => {
+const rowStatus = (name) => {
+  const row = rows[name];
+  if (!selected.value.has(name)) return "";
+  if (row.planning) return "Checking…";
+  if (queue.value.includes(name)) return "Waiting";
+  if (row.moved) return "Moved";
+  if (row.moveError || row.error) return "Failed";
+  if (row.plan && !row.plan.moves.length) return "Nothing to move";
+  if (row.plan) return `${row.plan.moves.length} moving, ${row.plan.stays.length} staying`;
+  return "";
+};
+
+const send = (step, name = "", vault = "") => {
   const requestId = uuidv4();
-  latestRequest[step] = requestId;
+  latest[`${step}:${name}`] = requestId;
+  requests[requestId] = { step, name };
   vscode.postMessage({
     command: "bruin.moveToVault",
-    payload: {
-      step,
-      requestId,
-      environment: props.connection.environment,
-      name: props.connection.name,
-      vault,
-      project: project.value,
-    },
+    payload: { step, requestId, environment: environment.value, name, vault, project: project.value },
   });
 };
 
-const planMove = () => {
-  plan.value = null;
+const planOne = (name) => {
+  Object.assign(rows[name], { planning: true, plan: null, error: "", moveError: "" });
+  send("plan", name, selectedVault.value);
+};
+
+const planSelected = () => {
   errorMessage.value = "";
-  planning.value = true;
-  send("plan", selectedVault.value);
+  selected.value.forEach(planOne);
+};
+
+const toggle = (name) => {
+  const next = new Set(selected.value);
+  if (next.has(name)) {
+    next.delete(name);
+  } else {
+    next.add(name);
+  }
+  selected.value = next;
+  if (next.has(name) && selectedVault.value) {
+    planOne(name);
+  }
+};
+
+// Moves run one after another, because each one edits .bruin.yml.
+const moveNext = () => {
+  const name = queue.value.shift();
+  if (!name) {
+    moving.value = false;
+    return;
+  }
+  attempted.value.push(name);
+  send("move", name, selectedVault.value);
 };
 
 const move = () => {
   errorMessage.value = "";
+  attempted.value = [];
+  queue.value = [...ready.value];
   moving.value = true;
-  send("move", selectedVault.value);
+  moveNext();
 };
 
 const close = () => {
@@ -174,30 +299,34 @@ const close = () => {
 };
 
 const handleReply = (reply) => {
-  if (!reply.requestId || reply.requestId !== latestRequest[reply.step]) {
+  const request = requests[reply.requestId];
+  if (!request || latest[`${request.step}:${request.name}`] !== reply.requestId) {
     return;
   }
   const succeeded = reply.status === "success";
-  if (!succeeded) {
-    errorMessage.value = reply.message;
-  }
-  switch (reply.step) {
+  const row = rows[request.name];
+  switch (request.step) {
     case "vaults":
       loadingVaults.value = false;
+      if (!succeeded) {
+        errorMessage.value = reply.message;
+      }
       project.value = reply.project || "";
       vaults.value = succeeded && Array.isArray(reply.data) ? reply.data : [];
       if (vaults.value.length === 1) {
         selectedVault.value = vaults.value[0].uri;
-        planMove();
+        planSelected();
       }
       break;
     case "plan":
-      planning.value = false;
-      plan.value = succeeded ? reply.data : null;
+      row.planning = false;
+      row.plan = succeeded ? reply.data : null;
+      row.error = succeeded ? "" : reply.message;
       break;
     case "move":
-      moving.value = false;
-      moved.value = succeeded ? reply.data : null;
+      row.moved = succeeded ? reply.data : null;
+      row.moveError = succeeded ? "" : reply.message;
+      moveNext();
       break;
   }
 };
@@ -210,7 +339,7 @@ const handleMessage = (event) => {
 
 const focusable = () =>
   Array.from(
-    dialogRef.value?.querySelectorAll("select, vscode-button, button, [tabindex]:not([tabindex='-1'])") ?? []
+    dialogRef.value?.querySelectorAll("select, input, vscode-button, button, [tabindex]:not([tabindex='-1'])") ?? []
   ).filter((element) => !element.hasAttribute("disabled"));
 
 // Keeps Tab inside the dialog and closes it with Escape, like a modal.

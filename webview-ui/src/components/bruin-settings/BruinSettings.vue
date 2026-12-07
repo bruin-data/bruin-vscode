@@ -22,7 +22,7 @@
         @edit-connection="showConnectionForm"
         @delete-connection="confirmDeleteConnection"
         @duplicate-connection="handleDuplicateConnection"
-        @move-to-vault="connectionToMove = $event"
+        @move-to-vault="connectionsToMove = $event"
         @add-environment="handleAddEnvironment"
         @edit-environment="handleEditEnvironment"
         @delete-environment="handleDeleteEnvironment"
@@ -112,9 +112,9 @@
     </div>
 
     <MoveToVaultDialog
-      v-if="connectionToMove && !settingsOnlyMode"
-      :connection="connectionToMove"
-      @close="connectionToMove = null"
+      v-if="connectionsToMove?.length && !settingsOnlyMode"
+      :connections="connectionsToMove"
+      @close="connectionsToMove = null"
     />
 
     <DeleteAlert
@@ -176,7 +176,7 @@ const connectionToEdit = ref(null);
 const isEditing = ref(false);
 const showDeleteAlert = ref(false);
 const connectionToDelete = ref(null);
-const connectionToMove = ref(null);
+const connectionsToMove = ref(null);
 const formError = ref(null);
 const deleteError = ref(null);
 

@@ -167,6 +167,15 @@
                 <PencilIcon class="h-4 w-4 inline-block" />
               </button>
               <button
+                :id="`move-environment-to-vault-${environment}`"
+                v-if="editingEnvironment !== environment && unlinkedConnections(connections).length > 0"
+                @click="$emit('move-to-vault', unlinkedConnections(connections))"
+                class="text-descriptionFg hover:text-editor-fg p-1"
+                title="Move connections to 1Password"
+              >
+                <LockClosedIcon class="h-4 w-4 inline-block" />
+              </button>
+              <button
                 id="delete-environment-button"
                 v-if="editingEnvironment !== environment"
                 @click="$emit('delete-environment', environment)"
@@ -515,8 +524,11 @@ const handleDuplicateConnection = (connection) => {
   activeMenu.value = null; // Close menu after action
 };
 
+const unlinkedConnections = (connections) =>
+  connections.filter((connection) => !connection.isEmpty && connection.name && !connection.bruin_external_vault);
+
 const handleMoveToVault = (connection) => {
-  emit("move-to-vault", connection);
+  emit("move-to-vault", [connection]);
   activeMenu.value = null;
 };
 
