@@ -65,7 +65,9 @@ import {
   getConnections,
   getConnectionsListFromSchema,
   replaceConnection,
+  runVaultMoveStep,
 } from "../extension/commands/manageConnections";
+import { BruinVaults } from "../bruin/bruinVaults";
 import { lineageCommand } from "../extension/commands/lineageCommand";
 import { BruinInternalParse } from "../bruin/bruinInternalParse";
 import { BruinEnvList } from "../bruin/bruinSelectEnv";
@@ -1256,6 +1258,73 @@ suite("Connection Management Tests", () => {
 
   teardown(() => {
     sinon.restore();
+  });
+
+  suite("runVaultMoveStep", () => {
+    const uri = vscode.Uri.file("path/to/file");
+    const target = { environment: "dev", name: "pg", vault: "op://acme_dev" };
+    let runStub: sinon.SinonStub;
+    let versionStub: sinon.SinonStub;
+
+    setup(() => {
+      runStub = sinon.stub(BruinVaults.prototype as any, "run");
+      versionStub = sinon
+        .stub(bruinUtils.BruinVersionController.prototype, "getVersion")
+        .resolves({ version: "v0.11.846", latest: "v0.11.846" });
+    });
+
+    test("lists vaults in the current project, then plans and moves in that project with --dry-run and --yes", async () => {
+      runStub.resolves('{"ok":true}');
+
+      assert.deepStrictEqual(await runVaultMoveStep("vaults", target, uri), {
+        status: "success",
+        data: { ok: true },
+        project: "path/to/workspace",
+      });
+      for (const step of ["plan", "move"] as const) {
+        assert.deepStrictEqual(await runVaultMoveStep(step, target, vscode.Uri.file("other/file"), "path/to/workspace"), {
+          status: "success",
+          data: { ok: true },
+          project: "path/to/workspace",
+        });
+      }
+
+      const moveFlags = ["move-to-vault", "--env", "dev", "--name", "pg", "--vault", "op://acme_dev"];
+      assert.deepStrictEqual(runStub.firstCall.args[0], ["vaults", "-o", "json"]);
+      assert.deepStrictEqual(runStub.secondCall.args[0], [...moveFlags, "--dry-run", "-o", "json"]);
+      assert.deepStrictEqual(runStub.thirdCall.args[0], [...moveFlags, "--yes", "-o", "json"]);
+      for (const call of runStub.getCalls()) {
+        assert.strictEqual((call.thisValue as any).workingDirectory, "path/to/workspace");
+      }
+      sinon.assert.calledOnce(bruinWorkspaceDirectoryStub);
+    });
+
+    test("doesn't plan or move without the project the vaults were listed for", async () => {
+      for (const step of ["plan", "move"] as const) {
+        const reply = await runVaultMoveStep(step, target, uri);
+        assert.strictEqual(reply.status, "error");
+      }
+      sinon.assert.notCalled(runStub);
+    });
+
+    test("returns the CLI's error message", async () => {
+      runStub.callsFake(() => Promise.reject('{"error":"1Password CLI is not signed in"}'));
+
+      assert.deepStrictEqual(await runVaultMoveStep("move", target, uri, "path/to/workspace"), {
+        status: "error",
+        message: "1Password CLI is not signed in",
+      });
+    });
+
+    test("asks for a newer CLI instead of running one without move-to-vault", async () => {
+      versionStub.resolves({ version: "v0.11.844", latest: "v0.11.846" });
+
+      const reply = await runVaultMoveStep("vaults", target, uri);
+
+      assert.strictEqual(reply.status, "unsupported");
+      assert.match(reply.message!, /needs Bruin CLI 0\.11\.845 or newer/);
+      sinon.assert.notCalled(runStub);
+    });
   });
 
   suite("replaceConnection", () => {

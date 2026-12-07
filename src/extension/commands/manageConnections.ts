@@ -7,7 +7,10 @@ import {
   BruinDeleteConnection,
   BruinGetAllBruinConnections,
   BruinTestConnection,
+  cliErrorMessage,
 } from "../../bruin/bruinConnections";
+import { BruinVaults, VAULT_MOVE_MIN_CLI_VERSION, VaultMoveStep, VaultMoveTarget } from "../../bruin/bruinVaults";
+import { cliSupports } from "../../bruin/bruinUtils";
 import { BruinIngestrSources } from "../../bruin/bruinIngestrSources";
 import { getBruinExecutablePath } from "../../providers/BruinExecutableService";
 
@@ -145,6 +148,41 @@ export const replaceConnection = async (
     return `Could not update the connection: ${createError}. The original connection could not be added back either: ${restoreError}`;
   }
   return `Could not update the connection: ${createError}. The original connection was kept.`;
+};
+
+/**
+ * runVaultMoveStep runs one step of moving a connection into 1Password: listing the vaults, planning the move or
+ * moving. Listing the vaults picks the project, which the reply returns; planning and moving must be given it back, so
+ * opening a file from another project while the dialog is open never moves a connection of that other project.
+ * It returns the reply for the webview: the CLI's JSON as data, or a message to show.
+ */
+export const runVaultMoveStep = async (
+  step: VaultMoveStep,
+  target: VaultMoveTarget,
+  lastRenderedDocumentUri: Uri | undefined,
+  project?: string
+): Promise<{ status: "success" | "error" | "unsupported"; data?: unknown; message?: string; project?: string }> => {
+  if (step === "vaults" && !(await cliSupports(VAULT_MOVE_MIN_CLI_VERSION))) {
+    return {
+      status: "unsupported",
+      message: `Moving a connection to 1Password needs Bruin CLI ${VAULT_MOVE_MIN_CLI_VERSION} or newer. Update it with "bruin upgrade".`,
+    };
+  }
+  if (step !== "vaults" && !project) {
+    return { status: "error", message: "The project of this connection is unknown. Close this dialog and open it again." };
+  }
+  try {
+    const workingDirectory = step === "vaults" ? await getWorkingDirectory(lastRenderedDocumentUri) : project!;
+    const vaults = new BruinVaults(getBruinExecutablePath(), workingDirectory);
+    const steps = {
+      vaults: () => vaults.listVaults(),
+      plan: () => vaults.planMove(target),
+      move: () => vaults.move(target),
+    };
+    return { status: "success", data: await steps[step](), project: workingDirectory };
+  } catch (error) {
+    return { status: "error", message: cliErrorMessage(error) };
+  }
 };
 
 export const testConnection = async ( 

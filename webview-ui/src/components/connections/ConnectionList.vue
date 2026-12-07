@@ -259,7 +259,7 @@
                       </button>
                       <div
                         v-if="activeMenu === connection.name"
-                        class="fixed w-36 bg-editorWidget-bg border border-commandCenter-border rounded shadow-lg z-50"
+                        class="fixed w-44 bg-editorWidget-bg border border-commandCenter-border rounded shadow-lg z-50"
                         :style="getMenuStyle(connection.name)"
                         ref="menuRef"
                       >
@@ -272,10 +272,20 @@
                         </button>
                         <button
                           @click="handleDuplicateConnection(connection)"
-                          class="flex items-center w-full text-left px-3 py-2 text-sm text-editor-fg hover:bg-editor-button-hover-bg rounded-b"
+                          class="flex items-center w-full text-left px-3 py-2 text-sm text-editor-fg hover:bg-editor-button-hover-bg"
+                          :class="{ 'rounded-b': connection.bruin_external_vault }"
                         >
                           <DocumentDuplicateIcon class="h-4 w-4 mr-2" />
                           <span>Duplicate</span>
+                        </button>
+                        <button
+                          v-if="!connection.bruin_external_vault"
+                          :id="`move-to-vault-${connection.name}`"
+                          @click="handleMoveToVault(connection)"
+                          class="flex items-center w-full text-left px-3 py-2 text-sm text-editor-fg hover:bg-editor-button-hover-bg rounded-b"
+                        >
+                          <LockClosedIcon class="h-4 w-4 mr-2" />
+                          <span>Move to 1Password</span>
                         </button>
                       </div>
                     </div>
@@ -311,6 +321,7 @@ import {
   EllipsisVerticalIcon,
   DocumentDuplicateIcon,
   BeakerIcon,
+  LockClosedIcon,
 } from "@heroicons/vue/24/outline";
 import AlertMessage from "@/components/ui/alerts/AlertMessage.vue";
 import { vscode } from "@/utilities/vscode";
@@ -333,6 +344,7 @@ const emit = defineEmits([
   "edit-connection",
   "delete-connection",
   "duplicate-connection",
+  "move-to-vault",
   "edit-environment",
   "delete-environment",
   "add-environment",
@@ -423,8 +435,8 @@ const getMenuStyle = (connectionName) => {
   if (!button) return {};
   
   const rect = button.getBoundingClientRect();
-  const menuWidth = 144; // w-36 = 144px
-  const menuHeight = 80; // approximate height for 2 items
+  const menuWidth = 176; // w-44 = 176px
+  const menuHeight = 120; // approximate height for 3 items
   
   // Calculate position
   let left = rect.right - menuWidth; // Align right edge with button
@@ -501,6 +513,11 @@ const handleTestConnection = (connection) => {
 const handleDuplicateConnection = (connection) => {
   emit("duplicate-connection", connection);
   activeMenu.value = null; // Close menu after action
+};
+
+const handleMoveToVault = (connection) => {
+  emit("move-to-vault", connection);
+  activeMenu.value = null;
 };
 
 // Environment editing methods
