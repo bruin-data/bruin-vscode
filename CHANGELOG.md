@@ -1,4 +1,7 @@
 # Changelog
+## [0.85.0]
+- Added **Move to 1Password** to a connection's menu: pick a vault, review which settings move and which stay in `.bruin.yml`, then confirm. Key files are attached to the 1Password item, and the connection shows a 1Password badge once linked. Requires Bruin CLI 0.11.845 or newer
+
 ## [0.84.12]
 - Synced YAML schemas with the latest Bruin CLI
 
