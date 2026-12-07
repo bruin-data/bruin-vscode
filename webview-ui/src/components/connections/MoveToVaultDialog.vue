@@ -8,16 +8,28 @@
         the connection to it.
       </p>
 
-      <div v-if="moved" id="vault-move-done" class="mt-4 text-sm text-editor-fg space-y-2">
-        <p>
-          <span class="codicon codicon-pass text-xs mr-1"></span>Moved. The connection now reads its settings from
-          <span class="font-mono">{{ moved.bruin_external_vault }}</span>.
+      <div v-if="moved" id="vault-move-done" class="mt-4 text-sm text-editor-fg">
+        <p class="flex items-center gap-1.5 font-medium">
+          <span class="codicon codicon-pass-filled text-status-success-fg"></span>Moved to 1Password
         </p>
-        <p v-for="file in moved.attached || []" :key="file" class="text-descriptionFg">
-          <span class="font-mono">{{ file }}</span> is attached to the item and this connection no longer reads it.
-          Delete it only if nothing else uses it.
+        <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
+          <dt class="text-descriptionFg">Link</dt>
+          <dd class="font-mono truncate" :title="moved.bruin_external_vault">{{ moved.bruin_external_vault }}</dd>
+          <template v-if="moved.attached?.length">
+            <dt class="text-descriptionFg">Attached</dt>
+            <dd class="font-mono truncate">
+              <span v-for="(file, i) in moved.attached" :key="file" :title="file"
+                >{{ fileName(file) }}<span v-if="i < moved.attached.length - 1">, </span></span
+              >
+            </dd>
+          </template>
+        </dl>
+        <p v-if="moved.attached?.length" class="mt-3 text-xs text-descriptionFg">
+          The connection no longer reads the local {{ moved.attached.length === 1 ? "file" : "files" }}. Delete
+          {{ moved.attached.length === 1 ? "it" : "them" }} only if nothing else uses
+          {{ moved.attached.length === 1 ? "it" : "them" }}.
         </p>
-        <p v-for="warning in moved.warnings || []" :key="warning" class="text-notificationsWarningIcon-fg">
+        <p v-for="warning in moved.warnings || []" :key="warning" class="mt-2 text-xs text-notificationsWarningIcon-fg">
           {{ warning }}
         </p>
       </div>
@@ -106,6 +118,8 @@ const planning = ref(false);
 const moving = ref(false);
 const moved = ref(null);
 const errorMessage = ref("");
+
+const fileName = (path) => path.split(/[\\/]/).pop();
 
 const canMove = computed(() => !!plan.value?.moves?.length && !planning.value && !moving.value);
 

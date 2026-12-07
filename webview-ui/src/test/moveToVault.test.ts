@@ -72,7 +72,10 @@ describe("Move to 1Password dialog", () => {
     });
     const done = wrapper.element.querySelector("#vault-move-done")!.textContent;
     expect(done).toContain("op://acme_dev/dev_analytics_pg");
-    expect(done).toContain("keys/analytics.p8 is attached to the item");
+    expect(done).toContain("Attached");
+    expect(done).toContain("analytics.p8");
+    expect(done).not.toContain("keys/analytics.p8");
+    expect(done).toContain("no longer reads the local file");
   });
 
   it("waits for a vault to be picked when there are several", async () => {
