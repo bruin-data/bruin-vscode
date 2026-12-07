@@ -70,12 +70,10 @@
       <template v-else>
         <div class="mt-4">
           <label for="vault-select" class="block text-sm font-medium text-editor-fg mb-1">Vault</label>
-          <p v-if="loadingVaults" id="vault-loading" class="text-sm text-descriptionFg">
-            Loading vaults… 1Password may ask you to approve access.
-          </p>
-          <p v-if="loadingVaults && waitingLong" class="mt-1 text-xs text-notificationsWarningIcon-fg">
-            {{ approvalHint }}
-          </p>
+          <div v-if="loadingVaults" id="vault-loading">
+            <p class="text-sm text-descriptionFg">Loading vaults… 1Password may ask you to approve access.</p>
+            <p v-if="waitingLong" class="mt-1 text-xs text-notificationsWarningIcon-fg">{{ approvalHint }}</p>
+          </div>
           <select
             v-else-if="vaults.length"
             id="vault-select"

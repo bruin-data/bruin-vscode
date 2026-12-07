@@ -308,6 +308,7 @@ describe("Move to 1Password dialog, waiting for 1Password", () => {
 
     await vi.advanceTimersByTimeAsync(4000);
     expect(hint()).toBe(false);
+    expect(wrapper.element.textContent).not.toContain("returned no vaults");
     await vi.advanceTimersByTimeAsync(2000);
     expect(hint()).toBe(true);
 
