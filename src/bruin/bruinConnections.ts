@@ -33,7 +33,7 @@ export class BruinConnections extends BruinCommand {
       ? ["list", "-env", environment, "-o", "json"]
       : flags;
 
-    await this.run([...commandFlags], { ignoresErrors })
+    await this.listAsWritten(commandFlags, ignoresErrors)
       .then(
         (result) => {
           const connections = JSON.parse(result);
@@ -65,6 +65,19 @@ export class BruinConnections extends BruinCommand {
       .catch((err) => {
         console.error("Connections list command error", err);
       });
+  }
+
+  // listAsWritten lists settings as .bruin.yml writes them, so saving an edit keeps ${VAR} references and key file
+  // paths instead of writing their values. CLIs without --as-written get the list as before.
+  private async listAsWritten(flags: string[], ignoresErrors: boolean): Promise<string> {
+    try {
+      return await this.run([...flags, "--as-written"], { ignoresErrors });
+    } catch (error) {
+      if (String(error).includes("flag provided but not defined")) {
+        return this.run(flags, { ignoresErrors });
+      }
+      throw error;
+    }
   }
 
   /**
