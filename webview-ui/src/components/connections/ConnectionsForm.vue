@@ -312,8 +312,8 @@ const validateForm = () => {
       }
     }
     
-    // Validate private key format for Snowflake connections
-    if (field.id === "private_key" && form.value[field.id]) {
+    // Validate private key format for Snowflake connections. A ${VAR} reference is only filled in when Bruin runs.
+    if (field.id === "private_key" && form.value[field.id] && !/\$\{[^}]+\}/.test(form.value[field.id])) {
       const privateKey = form.value[field.id];
       const hasStandardKey = privateKey.includes("-----BEGIN PRIVATE KEY-----") && // gitleaks:allow
                             privateKey.includes("-----END PRIVATE KEY-----");
