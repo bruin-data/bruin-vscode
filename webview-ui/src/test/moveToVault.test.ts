@@ -212,6 +212,51 @@ describe("Move to 1Password dialog, several connections", () => {
     expect(done).toContain("1Password CLI is not signed in");
   });
 
+  it("counts each connection once when a batch that all failed is tried again", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
+    const state = setup(wrapper);
+    await listVaults();
+    await reply({ step: "plan", name: "analytics_pg", status: "success", data: plan });
+    await reply({ step: "plan", name: "events_pg", status: "success", data: planFor("events_pg") });
+
+    state.move();
+    await reply({ step: "move", name: "analytics_pg", status: "error", message: "1Password CLI is not signed in" });
+    await reply({ step: "move", name: "events_pg", status: "error", message: "1Password CLI is not signed in" });
+    expect(state.done).toBe(false);
+
+    state.move();
+    for (const name of ["analytics_pg", "events_pg"]) {
+      await reply({
+        step: "move",
+        name,
+        status: "success",
+        data: { status: "success", bruin_external_vault: `op://acme_dev/dev_${name}`, attached: [], warnings: [] },
+      });
+    }
+    expect(state.attempted).toEqual(["analytics_pg", "events_pg"]);
+    expect(wrapper.element.querySelector("#vault-move-done")!.textContent).toContain("Moved 2 of 2 connections");
+  });
+
+  it("lists a checked connection whose plan failed in the summary", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
+    const state = setup(wrapper);
+    await listVaults();
+    await reply({ step: "plan", name: "analytics_pg", status: "error", message: "connection 'analytics_pg' is already linked" });
+    await reply({ step: "plan", name: "events_pg", status: "success", data: planFor("events_pg") });
+
+    state.move();
+    await reply({
+      step: "move",
+      name: "events_pg",
+      status: "success",
+      data: { status: "success", bruin_external_vault: "op://acme_dev/dev_events_pg", attached: [], warnings: [] },
+    });
+
+    const done = wrapper.element.querySelector("#vault-move-done")!.textContent;
+    expect(done).toContain("Moved 1 of 2 connections");
+    expect(done).toContain("connection 'analytics_pg' is already linked");
+  });
+
   it("moves only the checked connections, and plans one when it is checked again", async () => {
     const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
     const state = setup(wrapper);

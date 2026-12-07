@@ -57,6 +57,10 @@
             {{ warning }}
           </p>
         </div>
+        <p v-for="name in skipped" :key="name" class="mt-3 text-errorForeground">
+          <span class="codicon codicon-error text-xs mr-1"></span><span class="font-mono">{{ name }}</span>:
+          {{ rows[name].error || "nothing in it can move to 1Password" }}
+        </p>
         <p v-if="attachedCount" class="mt-3 text-xs text-descriptionFg">
           Moved connections no longer read the local {{ attachedCount === 1 ? "file" : "files" }}. Delete
           {{ attachedCount === 1 ? "it" : "them" }} only if nothing else uses {{ attachedCount === 1 ? "it" : "them" }}.
@@ -204,8 +208,21 @@ const planning = computed(() => [...selected.value].some((name) => rows[name].pl
 const canMove = computed(() => ready.value.length > 0 && !planning.value && !moving.value);
 const movedCount = computed(() => attempted.value.filter((name) => rows[name].moved).length);
 const done = computed(() => !moving.value && movedCount.value > 0);
+// Checked connections that never got to move, because planning failed or nothing in them can move.
+const skipped = computed(() =>
+  props.connections
+    .map((conn) => conn.name)
+    .filter(
+      (name) =>
+        selected.value.has(name) &&
+        !attempted.value.includes(name) &&
+        (rows[name].error || (rows[name].plan && !rows[name].plan.moves.length))
+    )
+);
 const doneTitle = computed(() =>
-  single.value ? "Moved to 1Password" : `Moved ${movedCount.value} of ${attempted.value.length} connections to 1Password`
+  single.value
+    ? "Moved to 1Password"
+    : `Moved ${movedCount.value} of ${attempted.value.length + skipped.value.length} connections to 1Password`
 );
 const attachedCount = computed(() =>
   attempted.value.reduce((count, name) => count + (rows[name].moved?.attached?.length ?? 0), 0)
@@ -269,6 +286,7 @@ const moveNext = () => {
 
 const move = () => {
   errorMessage.value = "";
+  attempted.value = [];
   queue.value = [...ready.value];
   moving.value = true;
   moveNext();
