@@ -2084,6 +2084,30 @@ suite("BruinConnections Tests", () => {
     });
   });
 
+  test("BruinConnections getConnections lists settings as written, so edits keep ${VAR} references", async () => {
+    const asWritten = { dev: { connections: { postgres: [{ name: "pg", password: "${PG_PASSWORD}" }] } } };
+    execFileStub.yields(null, JSON.stringify(asWritten), "");
+
+    await bruinConnections.getConnections({ environment: "dev" });
+
+    sinon.assert.calledOnce(execFileStub);
+    assert.deepStrictEqual(execFileStub.firstCall.args[1].slice(-6), ["list", "-env", "dev", "-o", "json", "--as-written"]);
+    sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-message", { status: "success", message: asWritten });
+  });
+
+  test("BruinConnections getConnections lists as before with a CLI that has no --as-written", async () => {
+    const listed = { environments: { default: { connections: {} } } };
+    execFileStub.onFirstCall().yields(new Error("Command failed"), "", "flag provided but not defined: -as-written");
+    execFileStub.onSecondCall().yields(null, JSON.stringify(listed), "");
+
+    await bruinConnections.getConnections();
+
+    sinon.assert.calledTwice(execFileStub);
+    assert.ok(execFileStub.firstCall.args[1].includes("--as-written"));
+    assert.ok(!execFileStub.secondCall.args[1].includes("--as-written"));
+    sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-message", { status: "success", message: listed });
+  });
+
   // BruinDeleteConnection Tests
   test("BruinDeleteConnection deleteConnection should post success message on success", async () => {
     const env = "staging";
