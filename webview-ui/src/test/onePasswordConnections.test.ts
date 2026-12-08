@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mount, shallowMount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import ConnectionsForm from "@/components/connections/ConnectionsForm.vue";
 import ConnectionList from "@/components/connections/ConnectionList.vue";
 import BruinSettings from "@/components/bruin-settings/BruinSettings.vue";
 import { generateConnectionConfig } from "@/components/connections/connectionUtility";
 import { useConnectionsStore } from "@/store/bruinStore";
+import { vscode } from "@/utilities/vscode";
 
 vi.mock("@/utilities/vscode", () => ({
   vscode: { postMessage: vi.fn(), getState: vi.fn(), setState: vi.fn() },
@@ -71,7 +73,8 @@ describe("1Password-linked connections", () => {
   it("still requires settings for a connection without a link", () => {
     const wrapper = mountForm({ host: "db.internal" });
 
-    expect(wrapper.text()).not.toContain("1Password");
+    expect(wrapper.element.querySelector("#connection-vault-link")).toBeNull();
+    expect(wrapper.element.querySelector("#vault-link-add")).not.toBeNull();
     setup(wrapper).submitForm();
 
     expect(setup(wrapper).validationErrors.password).toBe("This field is required");
@@ -139,5 +142,90 @@ describe("deleting connections", () => {
     expect(store.connections.map((conn: any) => conn.id)).toEqual(["3"]);
     expect(state.connectionToDelete).toBeNull();
     expect(state.showDeleteAlert).toBe(false);
+  });
+});
+
+describe("linking a connection to a 1Password item from the form", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    useConnectionsStore().updateConnectionsSchema(schema);
+    vi.clearAllMocks();
+  });
+
+  const vaultsReply = async (requestId: string, data: unknown[], status = "success", message = "") => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { command: "vault-move-message", payload: { step: "vaults", requestId, status, data, message } },
+      })
+    );
+    await nextTick();
+  };
+  const vaultsRequest = () =>
+    (vscode.postMessage as any).mock.calls
+      .map(([m]: any[]) => m)
+      .filter((m: any) => m.command === "bruin.moveToVault")
+      .pop()?.payload;
+
+  it("links a new connection to an item picked from the vault list, and no longer requires its settings", async () => {
+    const wrapper = mountForm({ host: "" });
+    const state = setup(wrapper);
+    expect(state.formFields.find((field: any) => field.id === "password").required).toBe(true);
+
+    (wrapper.element.querySelector("#vault-link-add") as HTMLElement).click();
+    await nextTick();
+    expect(vaultsRequest()).toMatchObject({ step: "vaults", environment: "dev", name: "analytics_pg" });
+
+    await vaultsReply(vaultsRequest().requestId, [{ id: "a1", name: "acme_dev", uri: "op://acme_dev" }]);
+    const field = wrapper.findComponent({ name: "VaultLinkField" });
+    const fieldState = (field.vm as any).$.setupState;
+    expect(fieldState.vault).toBe("op://acme_dev");
+    fieldState.item = "dev analytics";
+    await nextTick();
+    fieldState.apply();
+    await nextTick();
+
+    expect(state.form.bruin_external_vault).toBe("op://acme_dev/dev analytics");
+    expect(wrapper.element.querySelector("#connection-vault-link")!.textContent).toContain("op://acme_dev/dev analytics");
+    expect(state.formFields.find((field: any) => field.id === "password").required).toBe(false);
+
+    state.submitForm();
+    expect((wrapper.emitted("submit")![0][0] as any).credentials.bruin_external_vault).toBe("op://acme_dev/dev analytics");
+  });
+
+  it("starts a change from the current link, and removing it makes the settings required again", async () => {
+    const wrapper = mountForm({ host: "db.internal", bruin_external_vault: link });
+    const state = setup(wrapper);
+
+    (wrapper.element.querySelector("#vault-link-change") as HTMLElement).click();
+    await nextTick();
+    const fieldState = (wrapper.findComponent({ name: "VaultLinkField" }).vm as any).$.setupState;
+    expect(fieldState.vault).toBe("op://acme_dev");
+    expect(fieldState.item).toBe("dev_analytics_pg");
+
+    fieldState.editing = false;
+    await nextTick();
+    (wrapper.element.querySelector("#vault-link-remove") as HTMLElement).click();
+    await nextTick();
+    expect(state.form.bruin_external_vault).toBe("");
+    expect(state.formFields.find((field: any) => field.id === "password").required).toBe(true);
+  });
+
+  it("refuses item names that can't be part of a link, and shows why vaults couldn't load", async () => {
+    const wrapper = mountForm({ host: "" });
+    (wrapper.element.querySelector("#vault-link-add") as HTMLElement).click();
+    await nextTick();
+    const fieldState = (wrapper.findComponent({ name: "VaultLinkField" }).vm as any).$.setupState;
+
+    await vaultsReply(vaultsRequest().requestId, [{ id: "a1", name: "acme_dev", uri: "op://acme_dev" }]);
+    fieldState.item = "team/analytics";
+    await nextTick();
+    expect(fieldState.canApply).toBe(false);
+    expect(wrapper.element.textContent).toContain("use the item's ID instead");
+
+    fieldState.vaults = [];
+    fieldState.errorMessage = "";
+    fieldState.startEditing();
+    await vaultsReply(vaultsRequest().requestId, [], "unsupported", 'Update it with "bruin upgrade".');
+    expect(wrapper.element.querySelector("#vault-link-error")!.textContent).toContain("bruin upgrade");
   });
 });

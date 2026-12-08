@@ -5,15 +5,12 @@
         <h3 id="connection-form-title" class="text-lg font-medium text-editor-fg">
           {{ isEditing ? "Edit Connection" : "New Connection" }}
         </h3>
-        <div v-if="vaultLink" id="connection-vault-link" class="flex items-center gap-2 text-sm">
-          <span class="rounded border border-commandCenter-border px-1 text-xs text-descriptionFg">1Password</span>
-          <span class="font-mono text-editor-fg truncate">{{ vaultLink }}</span>
-          <span
-            class="codicon codicon-info text-descriptionFg cursor-help"
-            :title="vaultLinkHelp"
-            :aria-label="vaultLinkHelp"
-          ></span>
-        </div>
+        <VaultLinkField
+          v-if="form.connection_type"
+          v-model="form.bruin_external_vault"
+          :environment="form.environment"
+          :name="form.connection_name"
+        />
         <div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-6">
           <FormField
             v-for="field in formFields"
@@ -60,6 +57,7 @@
 <script setup>
 import { ref, computed, watch, defineEmits, defineProps, onMounted } from "vue";
 import FormField from "./FormField.vue";
+import VaultLinkField from "./VaultLinkField.vue";
 import { XMarkIcon } from "@heroicons/vue/20/solid";
 import { useConnectionsStore } from "@/store/bruinStore";
 import { generateConnectionConfig, supportsApplicationDefaultCredentials } from "./connectionUtility";
@@ -118,8 +116,6 @@ const validationErrors = ref({});
 
 // A linked connection reads the settings missing here from its 1Password item, so none of them is required.
 const vaultLink = computed(() => form.value.bruin_external_vault || "");
-const vaultLinkHelp =
-  "Settings left empty are read from this 1Password item. A setting filled in here must not also be in the item.";
 const selectedFile = ref(null);
 const serviceAccountInputMethod = ref("file");
 
