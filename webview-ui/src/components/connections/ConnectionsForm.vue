@@ -116,6 +116,19 @@ const validationErrors = ref({});
 
 // A linked connection reads the settings missing here from its 1Password item, so none of them is required.
 const vaultLink = computed(() => form.value.bruin_external_vault || "");
+
+// Defaults the form filled in for a new connection, such as a port. A linked connection leaves them empty, because a
+// setting written here and also held by the item makes the connection fail.
+const autoFilled = new Map();
+watch(vaultLink, (linked) => {
+  autoFilled.forEach((value, id) => {
+    if (linked && form.value[id] === value) {
+      form.value[id] = "";
+    } else if (!linked && (form.value[id] === "" || form.value[id] === undefined)) {
+      form.value[id] = value;
+    }
+  });
+});
 const selectedFile = ref(null);
 const serviceAccountInputMethod = ref("file");
 
@@ -234,9 +247,11 @@ watch(
   (newType) => {
     if (newType) {
       const config = connectionConfig[newType] || [];
+      autoFilled.clear();
       config.forEach((field) => {
         if (field.defaultValue !== undefined && !props.isEditing) {
           form.value[field.id] = field.defaultValue;
+          autoFilled.set(field.id, field.defaultValue);
         }
       });
     }
@@ -283,6 +298,9 @@ const handleUseApplicationDefaultCredentialsChange = (value) => {
 
 const updateField = (fieldId, value) => {
   form.value[fieldId] = value;
+  if (autoFilled.has(fieldId) && autoFilled.get(fieldId) !== value) {
+    autoFilled.delete(fieldId);
+  }
   // Clear the error for this field when it's updated
   if (validationErrors.value[fieldId]) {
     validationErrors.value[fieldId] = null;
@@ -340,6 +358,8 @@ const validateForm = () => {
   return Object.keys(errors).length === 0;
 };
 
+const isEmpty = (value) => value === "" || value === null || value === undefined;
+
 const submitForm = () => {
   if (!validateForm()) {
     return;
@@ -377,7 +397,8 @@ const submitForm = () => {
             connectionData.credentials.service_account_json = form.value.service_account_json;
           }
         }
-      } else {
+      } else if (!(vaultLink.value && isEmpty(form.value[field.id]))) {
+        // A linked connection leaves empty settings out: the item fills them, and an empty number is invalid.
         connectionData.credentials[field.id] = form.value[field.id];
       }
     }

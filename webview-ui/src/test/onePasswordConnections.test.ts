@@ -229,3 +229,50 @@ describe("linking a connection to a 1Password item from the form", () => {
     expect(wrapper.element.querySelector("#vault-link-error")!.textContent).toContain("bruin upgrade");
   });
 });
+
+describe("defaults on a new linked connection", () => {
+  const withPortDefault = JSON.parse(JSON.stringify(schema));
+  withPortDefault.$defs.PostgresConnection.properties.port = { type: "integer", default: 5432 };
+
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    useConnectionsStore().updateConnectionsSchema(withPortDefault);
+  });
+
+  const mountNew = () =>
+    mount(ConnectionsForm, {
+      props: {
+        connection: { name: "analytics_pg", type: "postgres", environment: "dev", credentials: {} },
+        isEditing: false,
+        environments: ["dev"],
+      },
+    });
+
+  it("leaves a filled-in default out of a linked connection, and puts it back when unlinked", async () => {
+    const wrapper = mountNew();
+    const state = setup(wrapper);
+    await nextTick();
+    expect(state.form.port).toBe(5432);
+
+    state.form.bruin_external_vault = link;
+    await nextTick();
+    expect(state.form.port).toBe("");
+    state.submitForm();
+    expect((wrapper.emitted("submit")![0][0] as any).credentials).not.toHaveProperty("port");
+
+    state.form.bruin_external_vault = "";
+    await nextTick();
+    expect(state.form.port).toBe(5432);
+  });
+
+  it("keeps a value the user typed, even if it equals the default", async () => {
+    const wrapper = mountNew();
+    const state = setup(wrapper);
+    await nextTick();
+
+    state.updateField("port", 6543);
+    state.form.bruin_external_vault = link;
+    await nextTick();
+    expect(state.form.port).toBe(6543);
+  });
+});
