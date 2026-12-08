@@ -171,7 +171,8 @@
                 v-if="editingEnvironment !== environment && unlinkedConnections(connections).length > 0"
                 @click="$emit('move-to-vault', unlinkedConnections(connections))"
                 class="text-descriptionFg hover:text-editor-fg p-1"
-                title="Move connections to 1Password"
+                :title="`Move ${environment}'s connections to 1Password`"
+                :aria-label="`Move ${environment}'s connections to 1Password`"
               >
                 <LockClosedIcon class="h-4 w-4 inline-block" />
               </button>

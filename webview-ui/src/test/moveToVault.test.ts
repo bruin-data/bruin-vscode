@@ -257,6 +257,25 @@ describe("Move to 1Password dialog, several connections", () => {
     expect(done).toContain("connection 'analytics_pg' is already linked");
   });
 
+  it("keeps each connection's plan folded until its row is opened", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
+    const state = setup(wrapper);
+    await listVaults();
+    await reply({ step: "plan", name: "analytics_pg", status: "success", data: plan });
+    await reply({ step: "plan", name: "events_pg", status: "success", data: planFor("events_pg") });
+
+    const planText = () => wrapper.element.querySelector("#vault-move-plan")!.textContent;
+    expect(planText()).toContain("3 moving, 1 staying");
+    expect(planText()).not.toContain("Moves to the item");
+    expect(wrapper.element.querySelector("vscode-checkbox#move-select-analytics_pg")).not.toBeNull();
+
+    (wrapper.element.querySelector("#move-details-analytics_pg") as HTMLElement).click();
+    await nextTick();
+    expect(planText()).toContain("op://acme_dev/dev_analytics_pg");
+    expect(planText()).not.toContain("op://acme_dev/dev_events_pg");
+    expect(state.canMove).toBe(true);
+  });
+
   it("moves only the checked connections, and plans one when it is checked again", async () => {
     const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
     const state = setup(wrapper);
@@ -270,6 +289,31 @@ describe("Move to 1Password dialog, several connections", () => {
     state.toggle("events_pg");
     expect(state.rows.events_pg.planning).toBe(true);
     expect(state.canMove).toBe(false);
+  });
+});
+
+describe("Move to 1Password dialog, waiting for 1Password", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("points to the approval prompt when 1Password takes long to answer", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection] } });
+    const hint = () => wrapper.element.textContent!.includes("Check for its approval prompt");
+
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(hint()).toBe(false);
+    expect(wrapper.element.textContent).not.toContain("returned no vaults");
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(hint()).toBe(true);
+
+    await listVaults();
+    expect(hint()).toBe(false);
   });
 });
 
