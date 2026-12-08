@@ -244,6 +244,54 @@
                 },
                 "cloud_resource_connection": {
                     "type": "string"
+                },
+                "hours_to_expiration": {
+                    "type": "number"
+                },
+                "kms_key_name": {
+                    "type": "string"
+                },
+                "labels": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "friendly_name": {
+                    "type": "string"
+                },
+                "enable_refresh": {
+                    "type": "boolean"
+                },
+                "refresh_interval_minutes": {
+                    "type": "number"
+                },
+                "max_staleness": {
+                    "type": "string"
+                },
+                "allow_non_incremental_definition": {
+                    "type": "boolean"
+                },
+                "maximum_bytes_billed": {
+                    "type": "integer"
+                },
+                "priority": {
+                    "type": "string"
+                },
+                "job_labels": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "grants": {
+                    "additionalProperties": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "type": "object"
                 }
             },
             "additionalProperties": false,
