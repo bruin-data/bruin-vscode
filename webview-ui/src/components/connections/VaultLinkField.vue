@@ -48,13 +48,28 @@
           <select
             v-else-if="vaults.length"
             id="vault-link-vault"
-            v-model="vault"
+            :value="vault"
+            :disabled="creatingVault"
+            @change="onVaultChange"
             class="block bg-input-background w-full rounded-md border-0 py-1.5 px-2 text-input-foreground shadow-sm ring-1 ring-inset ring-editor-border focus:ring-2 focus:ring-inset focus:ring-accent sm:text-sm"
           >
             <option value="" disabled>Select a vault</option>
             <option v-for="option in vaults" :key="option.uri" :value="option.uri">{{ option.name }}</option>
+            <option :value="NEW_VAULT">+ New vault…</option>
           </select>
-          <p v-else-if="!errorMessage" class="text-xs text-descriptionFg">1Password returned no vaults you can use.</p>
+          <p v-else-if="!errorMessage" class="text-xs text-descriptionFg">
+            1Password returned no vaults you can use.
+            <button v-if="!creatingVault" type="button" class="underline hover:text-editor-fg" @click="creatingVault = true">
+              Create one
+            </button>
+          </p>
+          <NewVaultForm
+            v-if="creatingVault"
+            :existing="vaults.map((option) => option.name)"
+            @created="useNewVault"
+            @cancel="creatingVault = false"
+          />
+          <p v-if="newVaultUri && vault === newVaultUri" class="mt-1 text-xs text-descriptionFg">{{ NEW_VAULT_NOTE }}</p>
         </div>
         <div>
           <label for="vault-link-item" class="block text-xs font-medium text-editor-fg mb-1">Item</label>
@@ -85,6 +100,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { v4 as uuidv4 } from "uuid";
 import { vscode } from "@/utilities/vscode";
+import NewVaultForm, { NEW_VAULT, NEW_VAULT_NOTE } from "./NewVaultForm.vue";
 
 const props = defineProps({
   modelValue: { type: String, default: "" },
@@ -133,6 +149,26 @@ const startEditing = () => {
       payload: { step: "vaults", requestId: vaultsRequest, environment: props.environment, name: props.name, vault: "" },
     });
   }
+};
+
+const creatingVault = ref(false);
+const newVaultUri = ref("");
+
+// "+ New vault…" opens the form to create one instead of selecting it.
+const onVaultChange = (event) => {
+  if (event.target.value === NEW_VAULT) {
+    event.target.value = vault.value;
+    creatingVault.value = true;
+    return;
+  }
+  vault.value = event.target.value;
+};
+
+const useNewVault = (created) => {
+  vaults.value = [...vaults.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  newVaultUri.value = created.uri;
+  creatingVault.value = false;
+  vault.value = created.uri;
 };
 
 const apply = () => {

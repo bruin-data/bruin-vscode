@@ -185,6 +185,31 @@ export const runVaultMoveStep = async (
   }
 };
 
+/**
+ * createVault creates a 1Password vault with `bruin connections vaults create`. CLIs from before that command fail
+ * with an unknown flag, which is turned into a request to upgrade.
+ */
+export const createVault = async (
+  name: string,
+  lastRenderedDocumentUri: Uri | undefined,
+  project?: string
+): Promise<{ status: "success" | "error" | "unsupported"; data?: unknown; message?: string }> => {
+  try {
+    const workingDirectory = project || (await getWorkingDirectory(lastRenderedDocumentUri));
+    const vaults = new BruinVaults(getBruinExecutablePath(), workingDirectory);
+    return { status: "success", data: await vaults.createVault(name) };
+  } catch (error) {
+    const message = cliErrorMessage(error);
+    if (message.includes("flag provided but not defined")) {
+      return {
+        status: "unsupported",
+        message: 'Creating vaults needs a newer Bruin CLI. Update it with "bruin upgrade", or create the vault in 1Password.',
+      };
+    }
+    return { status: "error", message };
+  }
+};
+
 export const testConnection = async ( 
   env: string,
   connectionName: string,
