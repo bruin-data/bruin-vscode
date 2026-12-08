@@ -1,4 +1,7 @@
 # Changelog
+## [0.85.2]
+- Improved the Move to 1Password dialog
+
 ## [0.85.1]
 - Added **Move to 1Password** to environment headers, to move several connections at once.
 
