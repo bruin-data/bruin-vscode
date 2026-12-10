@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount, enableAutoUnmount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import MoveToVaultDialog from "@/components/connections/MoveToVaultDialog.vue";
+import VaultLinkField from "@/components/connections/VaultLinkField.vue";
 import NewVaultForm, { NEW_VAULT } from "@/components/connections/NewVaultForm.vue";
 import { vscode } from "@/utilities/vscode";
 
@@ -99,5 +100,68 @@ describe("creating a vault", () => {
     expect(wrapper.element.querySelector("#new-vault-error")!.textContent).toContain("bruin upgrade");
     expect(wrapper.emitted("created")).toBeUndefined();
     expect(form.canCreate).toBe(true);
+  });
+});
+
+describe("creating a vault while other work runs", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("can't start a move while the new-vault form is open, and a batch keeps its vault", async () => {
+    const other = { id: "2", name: "events_pg", environment: "dev", type: "postgres" };
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
+    const dialog = setup(wrapper);
+    const [vaults] = sent("bruin.moveToVault");
+    await post("vault-move-message", {
+      step: "vaults",
+      requestId: vaults.requestId,
+      status: "success",
+      project: "/work/analytics",
+      data: [{ id: "a1", name: "Private", uri: "op://Private" }],
+    });
+    for (const name of ["analytics_pg", "events_pg"]) {
+      const plan = sent("bruin.moveToVault").filter((p: any) => p.step === "plan" && p.name === name).at(-1);
+      await post("vault-move-message", {
+        step: "plan",
+        requestId: plan.requestId,
+        status: "success",
+        data: { bruin_external_vault: `op://Private/dev_${name}`, moves: [{ name: "host", secret: false }], stays: [], warnings: [] },
+      });
+    }
+    expect(dialog.canMove).toBe(true);
+
+    dialog.creatingVault = true;
+    await nextTick();
+    expect(dialog.canMove).toBe(false);
+
+    dialog.creatingVault = false;
+    dialog.move();
+    dialog.selectedVault = "op://Bruin Demo";
+    const first = sent("bruin.moveToVault").filter((p: any) => p.step === "move").at(-1);
+    await post("vault-move-message", { step: "move", requestId: first.requestId, status: "error", message: "failed" });
+
+    const moves = sent("bruin.moveToVault").filter((p: any) => p.step === "move");
+    expect(moves.map((p: any) => p.vault)).toEqual(["op://Private", "op://Private"]);
+  });
+
+  it("keeps the link editor open while a vault is being created", async () => {
+    const wrapper = mount(VaultLinkField, { props: { modelValue: "", environment: "dev", name: "analytics_pg" } });
+    const field = setup(wrapper);
+    field.startEditing();
+    await nextTick();
+    field.creatingVault = true;
+    await nextTick();
+
+    wrapper.findComponent(NewVaultForm).vm.$emit("busy", true);
+    await nextTick();
+    expect(field.vaultBeingCreated).toBe(true);
+    const cancel = [...wrapper.element.querySelectorAll("vscode-button")].find((b) => b.textContent!.trim() === "Cancel" && !b.id);
+    expect(cancel!.hasAttribute("disabled")).toBe(true);
+    expect(wrapper.element.querySelector("#vault-link-apply")!.hasAttribute("disabled")).toBe(true);
+
+    wrapper.findComponent(NewVaultForm).vm.$emit("busy", false);
+    await nextTick();
+    expect(field.vaultBeingCreated).toBe(false);
   });
 });

@@ -68,6 +68,7 @@
             :existing="vaults.map((option) => option.name)"
             @created="useNewVault"
             @cancel="creatingVault = false"
+            @busy="vaultBeingCreated = $event"
           />
           <p v-if="newVaultUri && vault === newVaultUri" class="mt-1 text-xs text-descriptionFg">{{ NEW_VAULT_NOTE }}</p>
         </div>
@@ -89,8 +90,10 @@
         Link: <span class="font-mono text-editor-fg">{{ link }}</span>
       </p>
       <div class="flex justify-end gap-2">
-        <vscode-button appearance="secondary" @click="editing = false">Cancel</vscode-button>
-        <vscode-button id="vault-link-apply" :disabled="!canApply" @click="apply">Use this item</vscode-button>
+        <vscode-button appearance="secondary" :disabled="vaultBeingCreated" @click="editing = false">Cancel</vscode-button>
+        <vscode-button id="vault-link-apply" :disabled="!canApply || vaultBeingCreated" @click="apply">
+          Use this item
+        </vscode-button>
       </div>
     </div>
   </div>
@@ -153,6 +156,8 @@ const startEditing = () => {
 
 const creatingVault = ref(false);
 const newVaultUri = ref("");
+// While a vault is being created the editor stays open, so its reply reaches the list and the new vault shows.
+const vaultBeingCreated = ref(false);
 
 // "+ New vault…" opens the form to create one instead of selecting it.
 const onVaultChange = (event) => {

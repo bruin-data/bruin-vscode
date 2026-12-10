@@ -34,7 +34,7 @@ const props = defineProps({
   existing: { type: Array, default: () => [] },
   project: { type: String, default: "" },
 });
-const emit = defineEmits(["created", "cancel"]);
+const emit = defineEmits(["created", "cancel", "busy"]);
 
 const name = ref("");
 const creating = ref(false);
@@ -55,6 +55,7 @@ const create = () => {
   if (!canCreate.value) return;
   errorMessage.value = "";
   creating.value = true;
+  emit("busy", true);
   request = uuidv4();
   vscode.postMessage({
     command: "bruin.createVault",
@@ -68,6 +69,7 @@ const handleMessage = (event) => {
     return;
   }
   creating.value = false;
+  emit("busy", false);
   if (reply.status === "success" && reply.data?.uri) {
     emit("created", reply.data);
   } else {

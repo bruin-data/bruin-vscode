@@ -244,7 +244,9 @@ const ready = computed(() =>
     .filter((name) => selected.value.has(name) && rows[name].plan?.moves?.length && !rows[name].moved)
 );
 const planning = computed(() => [...selected.value].some((name) => rows[name].planning));
-const canMove = computed(() => ready.value.length > 0 && !planning.value && !moving.value);
+const canMove = computed(
+  () => ready.value.length > 0 && !planning.value && !moving.value && !creatingVault.value
+);
 const movedCount = computed(() => attempted.value.filter((name) => rows[name].moved).length);
 const done = computed(() => !moving.value && movedCount.value > 0);
 // Checked connections that never got to move, because planning failed or nothing in them can move.
@@ -378,11 +380,15 @@ const moveNext = () => {
     return;
   }
   attempted.value.push(name);
-  send("move", name, selectedVault.value);
+  send("move", name, batchVault);
 };
+
+// The vault a batch moves to, fixed when it starts, so choosing another vault meanwhile can't split the batch.
+let batchVault = "";
 
 const move = () => {
   errorMessage.value = "";
+  batchVault = selectedVault.value;
   attempted.value = [];
   queue.value = [...ready.value];
   moving.value = true;
