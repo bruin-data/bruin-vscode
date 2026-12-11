@@ -89,6 +89,7 @@ After installing, run the **Bruin: Show Getting Started Walkthrough** command fr
 ## Release Notes
 
 ### Recent Update
+- **0.86.0**: - Link a connection to an existing 1Password item, or create a new vault, from the connection form. - Moving several connections to 1Password now asks for approval once.
 - **0.85.2**: Improved the Move to 1Password dialog
 - **0.85.1**: Added **Move to 1Password** to environment headers, to move several connections at once.
 - **0.85.0**: Added **Move to 1Password** to a connection's menu: pick a vault, review which settings move and which stay in `.bruin.yml`, then confirm. Key files are attached to the 1Password item, and the connection shows a 1Password badge once linked. Requires Bruin CLI 0.11.845 or newer
