@@ -3,6 +3,11 @@ import { BruinCommand } from "./bruinCommand";
 import { BruinPanel } from "../panels/BruinPanel";
 import { extractNonNullConnections } from "../utilities/helperUtils";
 
+function isUnknownFlag(error: unknown, flag: string): boolean {
+  const message = String(error);
+  return message.includes("flag provided but not defined") && message.includes(`-${flag}`);
+}
+
 /**
  * Extends the BruinCommand class to implement the Bruin 'connections list' command.
  */
@@ -10,7 +15,7 @@ export class BruinConnections extends BruinCommand {
   /**
    * Specifies the Bruin command string.
    *
-   * @returns {string} Returns the 'connections list -o json' command string.
+   * @returns {string} Returns the 'connections' command string.
    */
   protected bruinCommand(): string {
     return "connections";
@@ -24,16 +29,16 @@ export class BruinConnections extends BruinCommand {
    * @returns {Promise<void>} A promise that resolves when the execution is complete or an error is caught.
    */
   public async getConnections({
-    flags = ["list", "-o", "json"],
+    flags = ["list"],
     ignoresErrors = false,
     environment,
   }: BruinCommandOptions & { environment?: string } = {}): Promise<void> {
     // Add environment flag if provided
     const commandFlags = environment 
-      ? ["list", "-env", environment, "-o", "json"]
+      ? ["list", "-env", environment]
       : flags;
 
-    await this.listAsWritten(commandFlags, ignoresErrors)
+    await this.listJSON(commandFlags, ignoresErrors, true)
       .then(
         (result) => {
           const connections = JSON.parse(result);
@@ -67,14 +72,35 @@ export class BruinConnections extends BruinCommand {
       });
   }
 
+  // listJSON lists connections as JSON. Newer CLIs print it only with --dangerously-output-json and reject -o json,
+  // since it holds secret values; older CLIs don't know the flag and use -o json.
+  private async listJSON(flags: string[], ignoresErrors: boolean, asWritten: boolean): Promise<string> {
+    const list = (jsonFlags: string[]) => (asWritten ? this.listAsWritten(jsonFlags) : this.run(jsonFlags));
+    try {
+      try {
+        return await list([...flags, "--dangerously-output-json"]);
+      } catch (error) {
+        if (isUnknownFlag(error, "dangerously-output-json")) {
+          return await list([...flags, "-o", "json"]);
+        }
+        throw error;
+      }
+    } catch (error) {
+      if (ignoresErrors) {
+        return "";
+      }
+      throw error;
+    }
+  }
+
   // listAsWritten lists settings as .bruin.yml writes them, so saving an edit keeps ${VAR} references and key file
   // paths instead of writing their values. CLIs without --as-written get the list as before.
-  private async listAsWritten(flags: string[], ignoresErrors: boolean): Promise<string> {
+  private async listAsWritten(flags: string[]): Promise<string> {
     try {
-      return await this.run([...flags, "--as-written"], { ignoresErrors });
+      return await this.run([...flags, "--as-written"]);
     } catch (error) {
-      if (String(error).includes("flag provided but not defined")) {
-        return this.run(flags, { ignoresErrors });
+      if (isUnknownFlag(error, "as-written")) {
+        return this.run(flags);
       }
       throw error;
     }
@@ -98,17 +124,17 @@ export class BruinConnections extends BruinCommand {
    * @returns {Promise<Connection[]>} A promise that resolves with the connections array.
    */
   public async getConnectionsForActivityBar({
-    flags = ["list", "-o", "json"],
+    flags = ["list"],
     ignoresErrors = false,
     environment,
   }: BruinCommandOptions & { environment?: string } = {}): Promise<any[]> {
     try {
       // Add environment flag if provided
       const commandFlags = environment 
-        ? ["list", "-env", environment, "-o", "json"]
+        ? ["list", "-env", environment]
         : flags;
         
-      const result = await this.run([...commandFlags], { ignoresErrors });
+      const result = await this.listJSON(commandFlags, ignoresErrors, false);
       const connections = extractNonNullConnections(JSON.parse(result));
       return connections;
     } catch (error) {
