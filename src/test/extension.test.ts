@@ -1349,6 +1349,19 @@ suite("Connection Management Tests", () => {
       assert.strictEqual((await runVaultMoveStep("vaults", target, uri)).moveMany, false);
     });
 
+    test("moves connections one at a time when the CLI version is unknown", async () => {
+      runStub.resolves("[]");
+      versionStub.resolves({ version: "dev", latest: "v0.11.850" });
+      const devReply = await runVaultMoveStep("vaults", target, uri);
+      assert.strictEqual(devReply.status, "success");
+      assert.strictEqual(devReply.moveMany, false);
+
+      versionStub.rejects(new Error("version check failed"));
+      const failedReply = await runVaultMoveStep("vaults", target, uri);
+      assert.strictEqual(failedReply.status, "success");
+      assert.strictEqual(failedReply.moveMany, false);
+    });
+
     test("asks for a newer CLI instead of running one without move-to-vault", async () => {
       versionStub.resolves({ version: "v0.11.844", latest: "v0.11.846" });
 

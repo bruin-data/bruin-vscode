@@ -194,7 +194,9 @@ export const runVaultMoveStep = async (
     };
     const data = await steps[step]();
     if (step === "vaults") {
-      return { status: "success", data, project: workingDirectory, moveMany: await cliSupports(VAULT_MOVE_MANY_MIN_CLI_VERSION) };
+      // An older CLI moves only the last --name of a batch, so batching needs a confirmed version.
+      const moveMany = await cliSupports(VAULT_MOVE_MANY_MIN_CLI_VERSION, false);
+      return { status: "success", data, project: workingDirectory, moveMany };
     }
     return { status: "success", data, project: workingDirectory };
   } catch (error) {
