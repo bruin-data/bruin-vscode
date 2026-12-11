@@ -1,6 +1,9 @@
 import path = require("path");
-import Mocha = require("mocha");
+import MochaModule = require("mocha");
 import { glob } from "glob";
+
+// mocha 12 is ESM-only, so require() returns its namespace rather than the class
+const Mocha: typeof MochaModule = (MochaModule as any).default ?? MochaModule;
 
 export function run(): Promise<void> {
   const mocha = new Mocha({
