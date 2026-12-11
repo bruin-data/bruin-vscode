@@ -48,13 +48,29 @@
           <select
             v-else-if="vaults.length"
             id="vault-link-vault"
-            v-model="vault"
+            :value="vault"
+            :disabled="creatingVault"
+            @change="onVaultChange"
             class="block bg-input-background w-full rounded-md border-0 py-1.5 px-2 text-input-foreground shadow-sm ring-1 ring-inset ring-editor-border focus:ring-2 focus:ring-inset focus:ring-accent sm:text-sm"
           >
             <option value="" disabled>Select a vault</option>
             <option v-for="option in vaults" :key="option.uri" :value="option.uri">{{ option.name }}</option>
+            <option :value="NEW_VAULT">+ New vault…</option>
           </select>
-          <p v-else-if="!errorMessage" class="text-xs text-descriptionFg">1Password returned no vaults you can use.</p>
+          <p v-else-if="!errorMessage" class="text-xs text-descriptionFg">
+            1Password returned no vaults you can use.
+            <button v-if="!creatingVault" type="button" class="underline hover:text-editor-fg" @click="creatingVault = true">
+              Create one
+            </button>
+          </p>
+          <NewVaultForm
+            v-if="creatingVault"
+            :existing="vaults.map((option) => option.name)"
+            @created="useNewVault"
+            @cancel="creatingVault = false"
+            @busy="vaultBeingCreated = $event"
+          />
+          <p v-if="newVaultUri && vault === newVaultUri" class="mt-1 text-xs text-descriptionFg">{{ NEW_VAULT_NOTE }}</p>
         </div>
         <div>
           <label for="vault-link-item" class="block text-xs font-medium text-editor-fg mb-1">Item</label>
@@ -74,8 +90,12 @@
         Link: <span class="font-mono text-editor-fg">{{ link }}</span>
       </p>
       <div class="flex justify-end gap-2">
-        <vscode-button appearance="secondary" @click="editing = false">Cancel</vscode-button>
-        <vscode-button id="vault-link-apply" :disabled="!canApply" @click="apply">Use this item</vscode-button>
+        <vscode-button id="vault-link-cancel" appearance="secondary" :disabled="vaultBeingCreated" @click="closeEditor">
+          Cancel
+        </vscode-button>
+        <vscode-button id="vault-link-apply" :disabled="!canApply || vaultBeingCreated" @click="apply">
+          Use this item
+        </vscode-button>
       </div>
     </div>
   </div>
@@ -85,6 +105,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { v4 as uuidv4 } from "uuid";
 import { vscode } from "@/utilities/vscode";
+import NewVaultForm, { NEW_VAULT, NEW_VAULT_NOTE } from "./NewVaultForm.vue";
 
 const props = defineProps({
   modelValue: { type: String, default: "" },
@@ -135,8 +156,37 @@ const startEditing = () => {
   }
 };
 
+const creatingVault = ref(false);
+const newVaultUri = ref("");
+// While a vault is being created the editor stays open, so its reply reaches the list and the new vault shows.
+const vaultBeingCreated = ref(false);
+
+// "+ New vault…" opens the form to create one instead of selecting it.
+const onVaultChange = (event) => {
+  if (event.target.value === NEW_VAULT) {
+    event.target.value = vault.value;
+    creatingVault.value = true;
+    return;
+  }
+  vault.value = event.target.value;
+};
+
+const useNewVault = (created) => {
+  vaults.value = [...vaults.value, created].sort((a, b) => a.name.localeCompare(b.name));
+  newVaultUri.value = created.uri;
+  creatingVault.value = false;
+  vault.value = created.uri;
+};
+
+// While a vault is being created the editor stays open, whichever way it is asked to close, so the reply isn't lost.
+const closeEditor = () => {
+  if (!vaultBeingCreated.value) {
+    editing.value = false;
+  }
+};
+
 const apply = () => {
-  if (!canApply.value) return;
+  if (!canApply.value || vaultBeingCreated.value) return;
   emit("update:modelValue", link.value);
   editing.value = false;
 };

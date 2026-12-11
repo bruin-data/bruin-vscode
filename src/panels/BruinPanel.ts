@@ -41,6 +41,7 @@ import {
   getIngestrSourceTables,
   replaceConnection,
   runVaultMoveStep,
+  createVault,
   testConnection,
 } from "../extension/commands/manageConnections";
 import { createEnvironment, deleteEnvironment, updateEnvironment } from "../extension/commands/manageEnvironments";
@@ -1450,6 +1451,16 @@ export class BruinPanel {
             this._panel.webview.postMessage({
               command: "vault-move-message",
               payload: { step, requestId, ...reply },
+            });
+            break;
+          }
+          case "bruin.createVault": {
+            const { name: vaultName, project: vaultProject, requestId: createRequestId } = message.payload;
+            trackEvent("Command Executed", { command: "createVault", source: "extension" });
+            const created = await createVault(vaultName, this._lastRenderedDocumentUri, vaultProject);
+            this._panel.webview.postMessage({
+              command: "vault-created-message",
+              payload: { requestId: createRequestId, ...created },
             });
             break;
           }

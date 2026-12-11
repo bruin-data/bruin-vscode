@@ -23,6 +23,10 @@ export class BruinVaults extends BruinCommand {
     return JSON.parse(await this.run(["vaults", "-o", "json"]));
   }
 
+  public async createVault(name: string): Promise<unknown> {
+    return JSON.parse(await this.run(["vaults", "create", "--name", name, "-o", "json"]));
+  }
+
   public async planMove(target: VaultMoveTarget): Promise<unknown> {
     return JSON.parse(await this.run([...moveFlags(target), "--dry-run", "-o", "json"]));
   }

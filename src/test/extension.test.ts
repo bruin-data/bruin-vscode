@@ -66,6 +66,7 @@ import {
   getConnectionsListFromSchema,
   replaceConnection,
   runVaultMoveStep,
+  createVault,
 } from "../extension/commands/manageConnections";
 import { BruinVaults } from "../bruin/bruinVaults";
 import { lineageCommand } from "../extension/commands/lineageCommand";
@@ -1324,6 +1325,43 @@ suite("Connection Management Tests", () => {
       assert.strictEqual(reply.status, "unsupported");
       assert.match(reply.message!, /needs Bruin CLI 0\.11\.845 or newer/);
       sinon.assert.notCalled(runStub);
+    });
+  });
+
+  suite("createVault", () => {
+    const uri = vscode.Uri.file("path/to/file");
+    let runStub: sinon.SinonStub;
+
+    setup(() => {
+      runStub = sinon.stub(BruinVaults.prototype as any, "run");
+    });
+
+    test("runs vaults create in the given project and returns the new vault", async () => {
+      runStub.resolves('{"id":"n3w","name":"Bruin Demo","uri":"op://Bruin Demo"}');
+
+      const reply = await createVault("Bruin Demo", uri, "path/to/project");
+
+      assert.deepStrictEqual(reply, { status: "success", data: { id: "n3w", name: "Bruin Demo", uri: "op://Bruin Demo" } });
+      assert.deepStrictEqual(runStub.firstCall.args[0], ["vaults", "create", "--name", "Bruin Demo", "-o", "json"]);
+      assert.strictEqual((runStub.firstCall.thisValue as any).workingDirectory, "path/to/project");
+    });
+
+    test("asks for a newer CLI when vaults create isn't known", async () => {
+      runStub.callsFake(() => Promise.reject("Incorrect Usage: flag provided but not defined: -name"));
+
+      const reply = await createVault("Bruin Demo", uri);
+
+      assert.strictEqual(reply.status, "unsupported");
+      assert.match(reply.message!, /bruin upgrade/);
+    });
+
+    test("returns the CLI's error message", async () => {
+      runStub.callsFake(() => Promise.reject('{"error":"a vault called \'Private\' already exists; link connections to it with op://Private"}'));
+
+      assert.deepStrictEqual(await createVault("private", uri), {
+        status: "error",
+        message: "a vault called 'Private' already exists; link connections to it with op://Private",
+      });
     });
   });
 

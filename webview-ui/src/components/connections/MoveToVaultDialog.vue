@@ -77,15 +77,31 @@
           <select
             v-else-if="vaults.length"
             id="vault-select"
-            v-model="selectedVault"
-            :disabled="moving"
-            @change="planSelected"
+            :value="selectedVault"
+            :disabled="moving || creatingVault"
+            @change="onVaultChange"
             class="block bg-input-background w-full rounded-md border-0 py-1.5 px-2 text-input-foreground shadow-sm ring-1 ring-inset ring-editor-border focus:ring-2 focus:ring-inset focus:ring-accent sm:text-sm"
           >
             <option value="" disabled>Select a vault</option>
             <option v-for="vault in vaults" :key="vault.uri" :value="vault.uri">{{ vault.name }}</option>
+            <option :value="NEW_VAULT">+ New vault…</option>
           </select>
-          <p v-else-if="!errorMessage" class="text-sm text-descriptionFg">1Password returned no vaults you can use.</p>
+          <p v-else-if="!errorMessage" class="text-sm text-descriptionFg">
+            1Password returned no vaults you can use.
+            <button v-if="!creatingVault" type="button" class="underline hover:text-editor-fg" @click="creatingVault = true">
+              Create one
+            </button>
+          </p>
+          <NewVaultForm
+            v-if="creatingVault"
+            :existing="vaults.map((vault) => vault.name)"
+            :project="project"
+            @created="useNewVault"
+            @cancel="creatingVault = false"
+          />
+          <p v-if="newVaultUri && selectedVault === newVaultUri" class="mt-1 text-xs text-descriptionFg">
+            {{ NEW_VAULT_NOTE }}
+          </p>
         </div>
 
         <div v-if="selectedVault" id="vault-move-plan" class="mt-4 text-sm text-editor-fg space-y-3">
@@ -188,6 +204,7 @@
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from "vue";
 import { v4 as uuidv4 } from "uuid";
 import { vscode } from "@/utilities/vscode";
+import NewVaultForm, { NEW_VAULT, NEW_VAULT_NOTE } from "./NewVaultForm.vue";
 
 const props = defineProps({
   // Connections of one environment that aren't linked yet.
@@ -227,7 +244,9 @@ const ready = computed(() =>
     .filter((name) => selected.value.has(name) && rows[name].plan?.moves?.length && !rows[name].moved)
 );
 const planning = computed(() => [...selected.value].some((name) => rows[name].planning));
-const canMove = computed(() => ready.value.length > 0 && !planning.value && !moving.value);
+const canMove = computed(
+  () => ready.value.length > 0 && !planning.value && !moving.value && !creatingVault.value
+);
 const movedCount = computed(() => attempted.value.filter((name) => rows[name].moved).length);
 const done = computed(() => !moving.value && movedCount.value > 0);
 // Checked connections that never got to move, because planning failed or nothing in them can move.
@@ -303,6 +322,28 @@ const planSelected = () => {
   selected.value.forEach(planOne);
 };
 
+const creatingVault = ref(false);
+const newVaultUri = ref("");
+
+// "+ New vault…" opens the form to create one instead of selecting it.
+const onVaultChange = (event) => {
+  if (event.target.value === NEW_VAULT) {
+    event.target.value = selectedVault.value;
+    creatingVault.value = true;
+    return;
+  }
+  selectedVault.value = event.target.value;
+  planSelected();
+};
+
+const useNewVault = (vault) => {
+  vaults.value = [...vaults.value, vault].sort((a, b) => a.name.localeCompare(b.name));
+  newVaultUri.value = vault.uri;
+  creatingVault.value = false;
+  selectedVault.value = vault.uri;
+  planSelected();
+};
+
 const expanded = ref(new Set());
 
 const toggleDetails = (name) => {
@@ -339,11 +380,15 @@ const moveNext = () => {
     return;
   }
   attempted.value.push(name);
-  send("move", name, selectedVault.value);
+  send("move", name, batchVault);
 };
+
+// The vault a batch moves to, fixed when it starts, so choosing another vault meanwhile can't split the batch.
+let batchVault = "";
 
 const move = () => {
   errorMessage.value = "";
+  batchVault = selectedVault.value;
   attempted.value = [];
   queue.value = [...ready.value];
   moving.value = true;
