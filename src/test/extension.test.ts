@@ -2129,21 +2129,44 @@ suite("BruinConnections Tests", () => {
     await bruinConnections.getConnections({ environment: "dev" });
 
     sinon.assert.calledOnce(execFileStub);
-    assert.deepStrictEqual(execFileStub.firstCall.args[1].slice(-6), ["list", "-env", "dev", "-o", "json", "--as-written"]);
+    assert.deepStrictEqual(execFileStub.firstCall.args[1].slice(-5), ["list", "-env", "dev", "--dangerously-output-json", "--as-written"]);
+    assert.ok(!execFileStub.firstCall.args[1].includes("-o"));
     sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-message", { status: "success", message: asWritten });
   });
 
-  test("BruinConnections getConnections lists as before with a CLI that has no --as-written", async () => {
+  test("BruinConnections getConnections uses -o json with a CLI that has no --dangerously-output-json", async () => {
     const listed = { environments: { default: { connections: {} } } };
-    execFileStub.onFirstCall().yields(new Error("Command failed"), "", "flag provided but not defined: -as-written");
+    execFileStub.onFirstCall().yields(new Error("Command failed"), "", "flag provided but not defined: -dangerously-output-json");
     execFileStub.onSecondCall().yields(null, JSON.stringify(listed), "");
 
     await bruinConnections.getConnections();
 
     sinon.assert.calledTwice(execFileStub);
-    assert.ok(execFileStub.firstCall.args[1].includes("--as-written"));
-    assert.ok(!execFileStub.secondCall.args[1].includes("--as-written"));
+    assert.deepStrictEqual(execFileStub.firstCall.args[1].slice(-3), ["list", "--dangerously-output-json", "--as-written"]);
+    assert.deepStrictEqual(execFileStub.secondCall.args[1].slice(-4), ["list", "-o", "json", "--as-written"]);
     sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-message", { status: "success", message: listed });
+  });
+
+  test("BruinConnections getConnections lists as before with a CLI that has neither flag", async () => {
+    const listed = { environments: { default: { connections: {} } } };
+    execFileStub.onFirstCall().yields(new Error("Command failed"), "", "flag provided but not defined: -dangerously-output-json");
+    execFileStub.onSecondCall().yields(new Error("Command failed"), "", "flag provided but not defined: -as-written");
+    execFileStub.onThirdCall().yields(null, JSON.stringify(listed), "");
+
+    await bruinConnections.getConnections();
+
+    sinon.assert.calledThrice(execFileStub);
+    assert.deepStrictEqual(execFileStub.thirdCall.args[1].slice(-3), ["list", "-o", "json"]);
+    sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-message", { status: "success", message: listed });
+  });
+
+  test("BruinConnections getConnections does not retry other errors", async () => {
+    execFileStub.yields(new Error("Command failed"), "", "Error occurred");
+
+    await bruinConnections.getConnections();
+
+    sinon.assert.calledOnce(execFileStub);
+    sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-message", { status: "error", message: "Error occurred" });
   });
 
   // BruinDeleteConnection Tests
@@ -6368,17 +6391,27 @@ suite(" Query export Tests", () => {
       assert.ok(instanceRunStub.calledOnce, "run method should be called once");
       assert.deepStrictEqual(
         instanceRunStub.firstCall.args[0], 
-        ["list", "-o", "json"],
+        ["list", "--dangerously-output-json"],
         "Should call run with correct list flags"
-      );
-      assert.deepStrictEqual(
-        instanceRunStub.firstCall.args[1],
-        { ignoresErrors: false },
-        "Should call run with ignoresErrors: false"
       );
       
       assert.ok(Array.isArray(result), "Should return an array");
       
+      instanceRunStub.restore();
+    });
+
+    test("getConnectionsForActivityBar uses -o json with a CLI that has no --dangerously-output-json", async () => {
+      const { BruinConnections } = require("../bruin/bruinConnections");
+      const command = new BruinConnections("bruin", "/workspace");
+      const instanceRunStub = sinon.stub(command, "run");
+      instanceRunStub.onFirstCall().callsFake(() => Promise.reject("flag provided but not defined: -dangerously-output-json"));
+      instanceRunStub.onSecondCall().resolves('[{"name": "test-connection", "type": "postgres"}]');
+
+      const result = await command.getConnectionsForActivityBar();
+
+      assert.deepStrictEqual(instanceRunStub.secondCall.args[0], ["list", "-o", "json"]);
+      assert.ok(Array.isArray(result), "Should return an array");
+
       instanceRunStub.restore();
     });
     let execFileStub: sinon.SinonStub;
