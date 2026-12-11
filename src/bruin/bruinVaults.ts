@@ -40,11 +40,11 @@ export class BruinVaults extends BruinCommand {
   }
 
   // moveMany moves several connections in one run. The CLI exits with an error when any of them fails, but still prints
-  // what moved, so that output is the result too.
+  // what moved on stdout, so that output is the result too, even when something was also written to stderr.
   public async moveMany({ environment, names = [], vault }: VaultMoveTarget): Promise<unknown> {
     const flags = ["move-to-vault", "--env", environment, ...names.flatMap((name) => ["--name", name])];
     try {
-      return JSON.parse(await this.run([...flags, "--vault", vault, "--yes", "-o", "json"]));
+      return JSON.parse(await this.run([...flags, "--vault", vault, "--yes", "-o", "json"], { rejectsWithOutput: true }));
     } catch (error) {
       const result = parseJSON(String(error));
       if (result && Array.isArray(result.moved)) {

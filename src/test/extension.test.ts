@@ -2178,6 +2178,30 @@ suite("BruinConnections Tests", () => {
     sinon.assert.calledWith(postMessageToPanelsStub, "connections-list-message", { status: "success", message: listed });
   });
 
+  test("BruinVaults moveMany reads the result from a failed run that also wrote to stderr", async () => {
+    const result = {
+      moved: [{ name: "pg", status: "success", bruin_external_vault: "op://acme_dev/dev_pg" }],
+      failed: [{ name: "events_pg", status: "error", error: "1Password CLI is not signed in" }],
+      skipped: [],
+    };
+    execFileStub.yields(new Error("exit status 1"), JSON.stringify(result), "[WARN] something on stderr");
+
+    const vaults = new BruinVaults("path/to/bruin", "path/to/working/directory");
+    const moved = await vaults.moveMany({ environment: "dev", name: "", names: ["pg", "events_pg"], vault: "op://acme_dev" });
+
+    assert.deepStrictEqual(moved, result);
+  });
+
+  test("BruinVaults moveMany fails with the CLI's message when there is no result", async () => {
+    execFileStub.yields(new Error("exit status 1"), "", '{"error":"op is not installed"}');
+
+    const vaults = new BruinVaults("path/to/bruin", "path/to/working/directory");
+    await assert.rejects(
+      vaults.moveMany({ environment: "dev", name: "", names: ["pg", "events_pg"], vault: "op://acme_dev" }),
+      (error: unknown) => String(error).includes("op is not installed")
+    );
+  });
+
   // BruinDeleteConnection Tests
   test("BruinDeleteConnection deleteConnection should post success message on success", async () => {
     const env = "staging";
