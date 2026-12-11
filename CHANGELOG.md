@@ -1,6 +1,7 @@
 # Changelog
 ## [0.86.0]
-- - Link a connection to an existing 1Password item, or create a new vault, from the connection form. - Moving several connections to 1Password now asks for approval once.
+- Link a connection to an existing 1Password item, or create a new vault, from the connection form.
+- Moving several connections to 1Password now asks for approval once.
 
 ## [0.85.2]
 - Improved the Move to 1Password dialog
