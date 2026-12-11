@@ -149,19 +149,40 @@ describe("creating a vault while other work runs", () => {
     const wrapper = mount(VaultLinkField, { props: { modelValue: "", environment: "dev", name: "analytics_pg" } });
     const field = setup(wrapper);
     field.startEditing();
-    await nextTick();
+    const [vaults] = sent("bruin.moveToVault");
+    await post("vault-move-message", {
+      step: "vaults",
+      requestId: vaults.requestId,
+      status: "success",
+      data: [{ id: "a1", name: "Private", uri: "op://Private" }],
+    });
+    field.item = "analytics db";
     field.creatingVault = true;
     await nextTick();
+    // vscode-button isn't registered here, so Vue writes disabled as text: "false" when enabled.
+    const disabled = (id: string) => {
+      const value = wrapper.element.querySelector(id)!.getAttribute("disabled");
+      return value !== null && value !== "false";
+    };
+    expect(disabled("#vault-link-cancel")).toBe(false);
 
     wrapper.findComponent(NewVaultForm).vm.$emit("busy", true);
     await nextTick();
-    expect(field.vaultBeingCreated).toBe(true);
-    const cancel = [...wrapper.element.querySelectorAll("vscode-button")].find((b) => b.textContent!.trim() === "Cancel" && !b.id);
-    expect(cancel!.hasAttribute("disabled")).toBe(true);
-    expect(wrapper.element.querySelector("#vault-link-apply")!.hasAttribute("disabled")).toBe(true);
+    expect(disabled("#vault-link-cancel")).toBe(true);
+    expect(disabled("#vault-link-apply")).toBe(true);
+
+    field.closeEditor();
+    (wrapper.element.querySelector("#vault-link-item") as HTMLElement).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter" })
+    );
+    await nextTick();
+    expect(field.editing).toBe(true);
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
 
     wrapper.findComponent(NewVaultForm).vm.$emit("busy", false);
     await nextTick();
-    expect(field.vaultBeingCreated).toBe(false);
+    expect(disabled("#vault-link-cancel")).toBe(false);
+    field.closeEditor();
+    expect(field.editing).toBe(false);
   });
 });

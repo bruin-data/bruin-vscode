@@ -90,7 +90,9 @@
         Link: <span class="font-mono text-editor-fg">{{ link }}</span>
       </p>
       <div class="flex justify-end gap-2">
-        <vscode-button appearance="secondary" :disabled="vaultBeingCreated" @click="editing = false">Cancel</vscode-button>
+        <vscode-button id="vault-link-cancel" appearance="secondary" :disabled="vaultBeingCreated" @click="closeEditor">
+          Cancel
+        </vscode-button>
         <vscode-button id="vault-link-apply" :disabled="!canApply || vaultBeingCreated" @click="apply">
           Use this item
         </vscode-button>
@@ -176,8 +178,15 @@ const useNewVault = (created) => {
   vault.value = created.uri;
 };
 
+// While a vault is being created the editor stays open, whichever way it is asked to close, so the reply isn't lost.
+const closeEditor = () => {
+  if (!vaultBeingCreated.value) {
+    editing.value = false;
+  }
+};
+
 const apply = () => {
-  if (!canApply.value) return;
+  if (!canApply.value || vaultBeingCreated.value) return;
   emit("update:modelValue", link.value);
   editing.value = false;
 };
