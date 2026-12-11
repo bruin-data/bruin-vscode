@@ -257,12 +257,15 @@ describe("defaults on a new linked connection", () => {
     state.form.bruin_external_vault = link;
     await nextTick();
     expect(state.form.port).toBe("");
+    const portField = state.formFields.find((field: any) => field.id === "port");
+    expect(state.getDefaultValue(portField)).toBeUndefined();
     state.submitForm();
     expect((wrapper.emitted("submit")![0][0] as any).credentials).not.toHaveProperty("port");
 
     state.form.bruin_external_vault = "";
     await nextTick();
     expect(state.form.port).toBe(5432);
+    expect(state.getDefaultValue(portField)).toBe(5432);
   });
 
   it("keeps a value the user typed, even if it equals the default", async () => {

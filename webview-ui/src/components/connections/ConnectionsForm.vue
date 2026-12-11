@@ -95,7 +95,7 @@ const getDefaultValue = (field) => {
   if (field.id === "environment") {
     return defaultEnvironment.value;
   }
-  return field.defaultValue;
+  return vaultLink.value ? undefined : field.defaultValue;
 };
 
 const form = ref({
