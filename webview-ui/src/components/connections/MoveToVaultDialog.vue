@@ -299,7 +299,10 @@ const stopWatchingForApproval = () => {
   waitingLong.value = false;
 };
 
-const send = (step, name = "", vault = "") => {
+// Whether the CLI moves several connections in one run, so 1Password asks for approval once.
+const moveManyAvailable = ref(false);
+
+const send = (step, name = "", vault = "", names = undefined) => {
   if (step !== "plan") {
     watchForApproval();
   }
@@ -308,7 +311,7 @@ const send = (step, name = "", vault = "") => {
   requests[requestId] = { step, name };
   vscode.postMessage({
     command: "bruin.moveToVault",
-    payload: { step, requestId, environment: environment.value, name, vault, project: project.value },
+    payload: { step, requestId, environment: environment.value, name, names, vault, project: project.value },
   });
 };
 
@@ -390,8 +393,13 @@ const move = () => {
   errorMessage.value = "";
   batchVault = selectedVault.value;
   attempted.value = [];
-  queue.value = [...ready.value];
   moving.value = true;
+  if (moveManyAvailable.value && ready.value.length > 1) {
+    attempted.value = [...ready.value];
+    send("moveMany", "", batchVault, [...ready.value]);
+    return;
+  }
+  queue.value = [...ready.value];
   moveNext();
 };
 
@@ -418,6 +426,7 @@ const handleReply = (reply) => {
         errorMessage.value = reply.message;
       }
       project.value = reply.project || "";
+      moveManyAvailable.value = succeeded && reply.moveMany === true;
       vaults.value = succeeded && Array.isArray(reply.data) ? reply.data : [];
       if (vaults.value.length === 1) {
         selectedVault.value = vaults.value[0].uri;
@@ -434,6 +443,37 @@ const handleReply = (reply) => {
       row.moveError = succeeded ? "" : reply.message;
       moveNext();
       break;
+    case "moveMany":
+      applyMoveManyResult(succeeded ? reply.data : null, reply.message);
+      moving.value = false;
+      break;
+  }
+};
+
+// applyMoveManyResult puts one run's moved, failed and skipped connections on their rows. Without a result, the
+// whole run failed, so each connection gets its error.
+const applyMoveManyResult = (result, message) => {
+  for (const name of attempted.value) {
+    rows[name].moved = null;
+    rows[name].moveError = result ? "" : message || "The move failed.";
+  }
+  if (!result) {
+    return;
+  }
+  for (const entry of result.moved || []) {
+    if (rows[entry.name]) {
+      rows[entry.name].moved = { status: "success", attached: [], warnings: [], ...entry };
+    }
+  }
+  for (const entry of [...(result.failed || []), ...(result.skipped || [])]) {
+    if (rows[entry.name]) {
+      rows[entry.name].moveError = entry.error || "It wasn't moved.";
+    }
+  }
+  for (const name of attempted.value) {
+    if (!rows[name].moved && !rows[name].moveError) {
+      rows[name].moveError = "It wasn't moved.";
+    }
   }
 };
 

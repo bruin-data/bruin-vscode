@@ -57,6 +57,9 @@ export abstract class BruinCommand {
    * @param options
    * @param options.ignoresErrors `true` if errors from executing the asset
    * should be ignored.
+   * @param options.rejectsWithOutput `true` to reject a failed command with its
+   * standard output when it has any, for commands that print a result even when
+   * they fail.
    * @returns A promise that is resolved with the contents of the process's
    * standard output, or rejected if the command fails.
    */
@@ -64,8 +67,10 @@ export abstract class BruinCommand {
     query: string[],
     { 
       ignoresErrors = false, 
+      rejectsWithOutput = false,
     }: { 
       ignoresErrors?: boolean; 
+      rejectsWithOutput?: boolean;
     } = {}
   ): Promise<string> {
     const startTime = Date.now();
@@ -114,7 +119,7 @@ export abstract class BruinCommand {
             if (ignoresErrors) {
               resolve("");
             } else {
-              reject(removeAnsiColors(stderr ? stderr : stdout));
+              reject(removeAnsiColors(rejectsWithOutput && stdout ? stdout : stderr ? stderr : stdout));
             }
           } else {
             resolve(removeAnsiColors(stdout.toString()));

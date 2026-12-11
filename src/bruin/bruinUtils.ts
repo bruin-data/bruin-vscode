@@ -736,16 +736,16 @@ export async function supportsBackfillFlags(): Promise<boolean> {
   return cliSupports(BACKFILL_MIN_CLI_VERSION);
 }
 
-// cliSupports reports whether the installed CLI is at least minVersion, allowing unknown and dev builds the same way.
-export async function cliSupports(minVersion: string): Promise<boolean> {
+// cliSupports reports whether the installed CLI is at least minVersion; ifUnknown answers for unknown and dev builds.
+export async function cliSupports(minVersion: string, ifUnknown = true): Promise<boolean> {
   const info = await getBruinVersion();
   if (!info?.version) {
-    return true;
+    return ifUnknown;
   }
   try {
     return versionGte(parseVersion(info.version), parseVersion(minVersion));
   } catch {
-    return true;
+    return ifUnknown;
   }
 }
 
