@@ -182,6 +182,9 @@
                 "bigquery": {
                     "$ref": "#/definitions/BigQueryConfig"
                 },
+                "databricks": {
+                    "$ref": "#/definitions/DatabricksConfig"
+                },
                 "clickhouse": {
                     "$ref": "#/definitions/ClickHouseConfig"
                 },
@@ -593,6 +596,93 @@
             "additionalProperties": false,
             "type": "object"
         },
+        "DatabricksConfig": {
+            "properties": {
+                "file_format": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "location_root": {
+                    "type": "string"
+                },
+                "liquid_clustered_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "liquid_clustered_by_auto": {
+                    "type": "boolean"
+                },
+                "bucketed_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "buckets": {
+                    "type": "integer"
+                },
+                "zorder": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "optimize": {
+                    "type": "boolean"
+                },
+                "tblproperties": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "tags": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "merge_with_schema_evolution": {
+                    "type": "boolean"
+                },
+                "replace_where": {
+                    "type": "string"
+                },
+                "schedule": {
+                    "$ref": "#/definitions/DatabricksSchedule"
+                },
+                "grants": {
+                    "additionalProperties": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "type": "object"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "DatabricksSchedule": {
+            "properties": {
+                "cron": {
+                    "type": "string"
+                },
+                "timezone": {
+                    "type": "string"
+                },
+                "every": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
         "DefaultTrueBool": {
             "type": "boolean"
         },
@@ -918,6 +1008,54 @@
                 },
                 "base_location": {
                     "type": "string"
+                },
+                "transient": {
+                    "type": "boolean"
+                },
+                "copy_grants": {
+                    "type": "boolean"
+                },
+                "secure": {
+                    "type": "boolean"
+                },
+                "automatic_clustering": {
+                    "type": "boolean"
+                },
+                "data_retention_time_in_days": {
+                    "type": "integer"
+                },
+                "change_tracking": {
+                    "type": "boolean"
+                },
+                "query_tag": {
+                    "type": "string"
+                },
+                "target_lag": {
+                    "type": "string"
+                },
+                "refresh_mode": {
+                    "type": "string"
+                },
+                "initialize": {
+                    "type": "string"
+                },
+                "tags": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "row_access_policy": {
+                    "type": "string"
+                },
+                "grants": {
+                    "additionalProperties": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "type": "object"
                 }
             },
             "additionalProperties": false,
