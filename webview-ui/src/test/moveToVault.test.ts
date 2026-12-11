@@ -352,3 +352,72 @@ describe("Move to 1Password entry points", () => {
     expect(wrapper.emitted("move-to-vault")![0]).toEqual([[connection, other]]);
   });
 });
+
+describe("Move to 1Password dialog, several connections in one run", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const planBoth = async () => {
+    await reply({ step: "plan", name: "analytics_pg", status: "success", data: plan });
+    await reply({ step: "plan", name: "events_pg", status: "success", data: planFor("events_pg") });
+  };
+
+  it("moves the checked connections in one request when the CLI can, and shows each result", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
+    const state = setup(wrapper);
+    await reply({ step: "vaults", status: "success", project, moveMany: true, data: [{ id: "a", name: "acme_dev", uri: vault }] });
+    await planBoth();
+
+    state.move();
+    const many = sentSteps().filter((payload: any) => payload.step === "moveMany");
+    expect(many).toEqual([
+      { step: "moveMany", environment: "dev", name: "", names: ["analytics_pg", "events_pg"], vault, project },
+    ]);
+    expect(sentSteps().filter((payload: any) => payload.step === "move")).toHaveLength(0);
+
+    await reply({
+      step: "moveMany",
+      name: "",
+      status: "success",
+      data: {
+        moved: [{ name: "events_pg", status: "success", bruin_external_vault: "op://acme_dev/dev_events_pg" }],
+        failed: [{ name: "analytics_pg", status: "error", error: "1Password CLI is not signed in" }],
+        skipped: [],
+      },
+    });
+    expect(state.moving).toBe(false);
+    const done = wrapper.element.querySelector("#vault-move-done")!.textContent;
+    expect(done).toContain("Moved 1 of 2 connections to 1Password");
+    expect(done).toContain("op://acme_dev/dev_events_pg");
+    expect(done).toContain("1Password CLI is not signed in");
+  });
+
+  it("gives every connection the error when the whole run fails", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
+    const state = setup(wrapper);
+    await reply({ step: "vaults", status: "success", project, moveMany: true, data: [{ id: "a", name: "acme_dev", uri: vault }] });
+    await planBoth();
+
+    state.move();
+    await reply({ step: "moveMany", name: "", status: "error", message: "op vault list did not finish" });
+
+    expect(state.moving).toBe(false);
+    expect(state.rows.analytics_pg.moveError).toBe("op vault list did not finish");
+    expect(state.rows.events_pg.moveError).toBe("op vault list did not finish");
+    expect(state.canMove).toBe(true);
+  });
+
+  it("moves one at a time with a CLI that can't move several in one run", async () => {
+    const wrapper = mount(MoveToVaultDialog, { props: { connections: [connection, other] } });
+    const state = setup(wrapper);
+    await reply({ step: "vaults", status: "success", project, moveMany: false, data: [{ id: "a", name: "acme_dev", uri: vault }] });
+    await planBoth();
+
+    state.move();
+    expect(sentSteps().filter((payload: any) => payload.step === "moveMany")).toHaveLength(0);
+    expect(sentSteps().filter((payload: any) => payload.step === "move").map((payload: any) => payload.name)).toEqual([
+      "analytics_pg",
+    ]);
+  });
+});

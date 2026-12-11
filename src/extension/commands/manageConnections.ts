@@ -9,7 +9,13 @@ import {
   BruinTestConnection,
   cliErrorMessage,
 } from "../../bruin/bruinConnections";
-import { BruinVaults, VAULT_MOVE_MIN_CLI_VERSION, VaultMoveStep, VaultMoveTarget } from "../../bruin/bruinVaults";
+import {
+  BruinVaults,
+  VAULT_MOVE_MANY_MIN_CLI_VERSION,
+  VAULT_MOVE_MIN_CLI_VERSION,
+  VaultMoveStep,
+  VaultMoveTarget,
+} from "../../bruin/bruinVaults";
 import { cliSupports } from "../../bruin/bruinUtils";
 import { BruinIngestrSources } from "../../bruin/bruinIngestrSources";
 import { getBruinExecutablePath } from "../../providers/BruinExecutableService";
@@ -161,7 +167,13 @@ export const runVaultMoveStep = async (
   target: VaultMoveTarget,
   lastRenderedDocumentUri: Uri | undefined,
   project?: string
-): Promise<{ status: "success" | "error" | "unsupported"; data?: unknown; message?: string; project?: string }> => {
+): Promise<{
+  status: "success" | "error" | "unsupported";
+  data?: unknown;
+  message?: string;
+  project?: string;
+  moveMany?: boolean;
+}> => {
   if (step === "vaults" && !(await cliSupports(VAULT_MOVE_MIN_CLI_VERSION))) {
     return {
       status: "unsupported",
@@ -178,8 +190,13 @@ export const runVaultMoveStep = async (
       vaults: () => vaults.listVaults(),
       plan: () => vaults.planMove(target),
       move: () => vaults.move(target),
+      moveMany: () => vaults.moveMany(target),
     };
-    return { status: "success", data: await steps[step](), project: workingDirectory };
+    const data = await steps[step]();
+    if (step === "vaults") {
+      return { status: "success", data, project: workingDirectory, moveMany: await cliSupports(VAULT_MOVE_MANY_MIN_CLI_VERSION) };
+    }
+    return { status: "success", data, project: workingDirectory };
   } catch (error) {
     return { status: "error", message: cliErrorMessage(error) };
   }

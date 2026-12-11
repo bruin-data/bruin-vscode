@@ -1281,6 +1281,7 @@ suite("Connection Management Tests", () => {
         status: "success",
         data: { ok: true },
         project: "path/to/workspace",
+        moveMany: false,
       });
       for (const step of ["plan", "move"] as const) {
         assert.deepStrictEqual(await runVaultMoveStep(step, target, vscode.Uri.file("other/file"), "path/to/workspace"), {
@@ -1315,6 +1316,37 @@ suite("Connection Management Tests", () => {
         status: "error",
         message: "1Password CLI is not signed in",
       });
+    });
+
+    test("moves several connections in one run, and reads the result when some of them failed", async () => {
+      const result = {
+        moved: [{ name: "pg", status: "success", bruin_external_vault: "op://acme_dev/dev_pg" }],
+        failed: [{ name: "events_pg", status: "error", error: "1Password CLI is not signed in" }],
+        skipped: [],
+      };
+      runStub.callsFake(() => Promise.reject(JSON.stringify(result)));
+
+      const reply = await runVaultMoveStep(
+        "moveMany",
+        { environment: "dev", name: "", names: ["pg", "events_pg"], vault: "op://acme_dev" },
+        uri,
+        "path/to/workspace"
+      );
+
+      assert.deepStrictEqual(reply, { status: "success", data: result, project: "path/to/workspace" });
+      assert.deepStrictEqual(runStub.firstCall.args[0], [
+        "move-to-vault", "--env", "dev", "--name", "pg", "--name", "events_pg",
+        "--vault", "op://acme_dev", "--yes", "-o", "json",
+      ]);
+    });
+
+    test("tells the dialog whether the CLI moves several connections in one run", async () => {
+      runStub.resolves("[]");
+      versionStub.resolves({ version: "v0.11.850", latest: "v0.11.850" });
+      assert.strictEqual((await runVaultMoveStep("vaults", target, uri)).moveMany, true);
+
+      versionStub.resolves({ version: "v0.11.849", latest: "v0.11.850" });
+      assert.strictEqual((await runVaultMoveStep("vaults", target, uri)).moveMany, false);
     });
 
     test("asks for a newer CLI instead of running one without move-to-vault", async () => {
