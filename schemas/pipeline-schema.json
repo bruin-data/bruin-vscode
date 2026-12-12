@@ -1063,6 +1063,9 @@
         },
         "StarRocksConfig": {
             "properties": {
+                "engine": {
+                    "type": "string"
+                },
                 "table_model": {
                     "type": "string"
                 },
@@ -1072,8 +1075,20 @@
                     },
                     "type": "array"
                 },
+                "distributed_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "distributed_type": {
+                    "type": "string"
+                },
                 "buckets": {
                     "type": "integer"
+                },
+                "partition_type": {
+                    "type": "string"
                 },
                 "order_by": {
                     "items": {
@@ -1081,11 +1096,65 @@
                     },
                     "type": "array"
                 },
+                "aggregations": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "indexes": {
+                    "items": {
+                        "$ref": "#/definitions/StarRocksIndex"
+                    },
+                    "type": "array"
+                },
+                "refresh_method": {
+                    "type": "string"
+                },
+                "dynamic_overwrite": {
+                    "type": "boolean"
+                },
                 "properties": {
                     "additionalProperties": {
                         "type": "string"
                     },
                     "type": "object"
+                },
+                "grants": {
+                    "additionalProperties": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "type": "object"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "StarRocksIndex": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "columns": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "properties": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "comment": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
