@@ -69,9 +69,16 @@ describe("Query preview array cells", () => {
     expect(arrayCell.classList).toContain("max-h-6");
   });
 
+  it("offers the expand arrow for short lists too", async () => {
+    await mountWithRows([[1, ["a", "b"]]]);
+
+    expect(cell().querySelector('vscode-button[title="Expand"]')).not.toBeNull();
+  });
+
   it("shows every item when the cell is expanded", async () => {
     const tags = Array.from({ length: 12 }, (_, i) => `tag-${i}`);
     await mountWithRows([[1, tags]]);
+    expect(cell().querySelector(".array-cell")!.textContent?.trim()).toBe(`[${tags.slice(0, 10).join(", ")}, …]`);
 
     cell().querySelector('vscode-button[title="Expand"]')!.dispatchEvent(new MouseEvent("click"));
     await flushPromises();

@@ -1553,12 +1553,13 @@ const formatArrayItem = (item: any) => {
   return typeof item === "object" ? JSON.stringify(item) : String(item);
 };
 
-const formatArrayLine = (value: any[]) => `[${value.map(formatArrayItem).join(", ")}]`;
+const formatArrayLine = (value: any[]) =>
+  `[${value.slice(0, 10).map(formatArrayItem).join(", ")}${value.length > 10 ? ", …" : ""}]`;
 
 const cellHasOverflow = (value: any) => {
   if (value === null || value === undefined) return false;
-  const stringValue = Array.isArray(value) ? formatArrayLine(value) : String(formatCellValue(value).text);
-  return stringValue.length > 30;
+  if (Array.isArray(value)) return value.length > 0;
+  return String(formatCellValue(value).text).length > 30;
 };
 
 const getCellKey = (rowIndex: number, colIndex: number) => {
