@@ -285,6 +285,9 @@
       {
         "path": "./syntaxes/bruin-sql-injection.json",
         "scopeName": "sql.comment.block",
+        "embeddedLanguages": {
+          "meta.embedded.block.yaml": "yaml"
+        },
         "injectTo": [
           "source.sql",
           "source.sql-bigquery",

@@ -18,6 +18,7 @@
         },
         "bruin-sql": {
             "name": "bruin-sql",
+            "contentName": "meta.embedded.block.yaml",
             "patterns": [
                 {
                     "include": "source.yaml"
