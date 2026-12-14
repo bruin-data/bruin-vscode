@@ -93,6 +93,15 @@ jobs:
       env:
         OVSX_PAT: ${{ secrets.OVSX_PAT }}
 
+    # Prints the claims the Marketplace matches against its Trusted Publishing policy, never the token itself.
+    - name: Show Marketplace OIDC claims
+      continue-on-error: true
+      run: |
+        curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=marketplace.visualstudio.com" \
+          | jq -r .value \
+          | python3 -c 'import sys,json,base64; p=sys.stdin.read().split(".")[1]; p+="="*(-len(p)%4); c=json.loads(base64.urlsafe_b64decode(p)); print(json.dumps({k:c.get(k) for k in ["iss","aud","sub","repository","repository_id","repository_owner","repository_owner_id","workflow_ref","job_workflow_ref","ref","event_name","environment","actor"]}, indent=2))'
+
     - name: Publish to VS Code Marketplace
       run: vsce publish --packagePath "bruin-$VERSION.vsix" --oidc --skip-duplicate
 
