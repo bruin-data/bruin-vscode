@@ -554,8 +554,7 @@
     "tar": "^8.0.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.3",
-    "vscode-extension-tester": "^8.2.0",
-    "vscode-test": "^1.6.1"
+    "vscode-extension-tester": "^8.2.0"
   },
   "overrides": {
     "undici": "^6.21.1",
