@@ -631,7 +631,7 @@
                         <vscode-button
                           appearance="icon"
                           @click.stop="toggleCellExpansion(index, colIndex as number)"
-                          class="text-editor-fg opacity-70 hover:opacity-100 bg-editor-bg"
+                          class="cell-expand-button text-editor-fg opacity-70 hover:opacity-100"
                           :title="isExpanded(index, colIndex as number) ? 'Collapse' : 'Expand'"
                         >
                           <span
@@ -2169,6 +2169,10 @@ vscode-badge::part(control) {
   100% {
     transform: rotate(360deg);
   }
+}
+
+.cell-expand-button::part(control) {
+  padding: 0;
 }
 
 .array-cell {
