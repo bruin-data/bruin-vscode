@@ -586,26 +586,25 @@
                     :style="getColumnWidthStyle(Number(colIndex))"
                   >
                     <div class="flex flex-col">
-                      <div v-if="Array.isArray(value)" class="array-cell">
-                        <div
-                          v-for="(item, itemIndex) in (isExpanded(index, colIndex as number) ? value : value.slice(0, 10))"
-                          :key="itemIndex"
-                          class="array-item break-words overflow-hidden"
-                        >
-                          {{ item === null || item === undefined ? 'NULL' : item }}
-                        </div>
+                      <div
+                        v-if="Array.isArray(value)"
+                        class="array-cell pr-6"
+                        :class="{ 'max-h-6 overflow-hidden': !isExpanded(index, colIndex as number) }"
+                      >
                         <div v-if="value.length === 0" class="text-descriptionForeground opacity-60 italic uppercase">
                           Empty Array
                         </div>
-                        <div v-if="value.length > 10" class="text-descriptionForeground opacity-60 italic text-xs mt-1">
-                          {{ isExpanded(index, colIndex as number) ? `Showing all ${value.length} items` : `... and ${value.length - 10} more` }}
-                          <button
-                            @click.stop="toggleCellExpansion(index, colIndex as number)"
-                            class="ml-2 underline hover:no-underline"
-                          >
-                            {{ isExpanded(index, colIndex as number) ? 'Collapse' : 'Show all' }}
-                          </button>
+                        <div
+                          v-else-if="!isExpanded(index, colIndex as number)"
+                          class="whitespace-nowrap overflow-hidden text-ellipsis"
+                        >
+                          {{ formatArrayLine(value) }}
                         </div>
+                        <template v-else>
+                          <div v-for="(item, itemIndex) in value" :key="itemIndex" class="array-item break-words overflow-hidden">
+                            {{ formatArrayItem(item) }}
+                          </div>
+                        </template>
                       </div>
                       <template v-else>
                         <div
@@ -627,24 +626,24 @@
                             v-html="highlightMatch(formatCellValue(value).text as string, currentTab.searchInput)"
                           ></div>
                         </div>
-                        <div v-if="cellHasOverflow(value)" class="absolute right-1 top-1 flex items-center z-10">
-                          <vscode-button
-                            appearance="icon"
-                            @click.stop="toggleCellExpansion(index, colIndex as number)"
-                            class="text-editor-fg opacity-70 hover:opacity-100 bg-editor-bg"
-                            :title="isExpanded(index, colIndex as number) ? 'Collapse' : 'Expand'"
-                          >
-                            <span
-                              class="codicon text-xs"
-                              :class="
-                                isExpanded(index, colIndex as number)
-                                  ? 'codicon-chevron-down'
-                                  : 'codicon-chevron-right'
-                              "
-                            ></span>
-                          </vscode-button>
-                        </div>
                       </template>
+                      <div v-if="cellHasOverflow(value)" class="absolute right-1 top-1 flex items-center z-10">
+                        <vscode-button
+                          appearance="icon"
+                          @click.stop="toggleCellExpansion(index, colIndex as number)"
+                          class="text-editor-fg opacity-70 hover:opacity-100 bg-editor-bg"
+                          :title="isExpanded(index, colIndex as number) ? 'Collapse' : 'Expand'"
+                        >
+                          <span
+                            class="codicon text-xs"
+                            :class="
+                              isExpanded(index, colIndex as number)
+                                ? 'codicon-chevron-down'
+                                : 'codicon-chevron-right'
+                            "
+                          ></span>
+                        </vscode-button>
+                      </div>
                     </div>
                   </td>
                 </tr>
@@ -1549,10 +1548,18 @@ const clearTabResults = () => {
   saveState();
 };
 
+const formatArrayItem = (item: any) => {
+  if (item === null || item === undefined) return "NULL";
+  return typeof item === "object" ? JSON.stringify(item) : String(item);
+};
+
+const formatArrayLine = (value: any[]) =>
+  `[${value.slice(0, 10).map(formatArrayItem).join(", ")}${value.length > 10 ? ", …" : ""}]`;
+
 const cellHasOverflow = (value: any) => {
   if (value === null || value === undefined) return false;
-  const stringValue = String(value);
-  return stringValue.length > 30;
+  if (Array.isArray(value)) return value.length > 0;
+  return String(formatCellValue(value).text).length > 30;
 };
 
 const getCellKey = (rowIndex: number, colIndex: number) => {
