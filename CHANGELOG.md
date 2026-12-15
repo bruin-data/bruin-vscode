@@ -1,4 +1,7 @@
 # Changelog
+## [0.86.1]
+- Query Preview now keeps list and struct cells on a single line with an expand arrow, and Toggle Line Comment uses # inside /* @bruin */ blocks.
+
 ## [0.86.0]
 - Link a connection to an existing 1Password item, or create a new vault, from the connection form.
 - Moving several connections to 1Password now asks for approval once.
