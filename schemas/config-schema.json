@@ -1676,6 +1676,45 @@
                 "name"
             ]
         },
+        "ConcurConnection": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "max_concurrent_assets": {
+                    "type": "integer"
+                },
+                "bruin_external_vault": {
+                    "type": "string"
+                },
+                "client_id": {
+                    "type": "string"
+                },
+                "client_secret": {
+                    "type": "string"
+                },
+                "refresh_token": {
+                    "type": "string"
+                },
+                "access_token": {
+                    "type": "string"
+                },
+                "geolocation": {
+                    "type": "string"
+                },
+                "lang": {
+                    "type": "string"
+                },
+                "base_url": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+                "name"
+            ]
+        },
         "ConfluenceConnection": {
             "if": {
                 "properties": {
@@ -2754,6 +2793,18 @@
                 "brevo": {
                     "items": {
                         "$ref": "#/definitions/BrevoConnection"
+                    },
+                    "type": "array"
+                },
+                "taskade": {
+                    "items": {
+                        "$ref": "#/definitions/TaskadeConnection"
+                    },
+                    "type": "array"
+                },
+                "concur": {
+                    "items": {
+                        "$ref": "#/definitions/ConcurConnection"
                     },
                     "type": "array"
                 },
@@ -9066,6 +9117,43 @@
                     "type": "string"
                 },
                 "api_version": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+                "name"
+            ]
+        },
+        "TaskadeConnection": {
+            "if": {
+                "properties": {
+                    "bruin_external_vault": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "bruin_external_vault"
+                ]
+            },
+            "else": {
+                "required": [
+                    "api_key"
+                ]
+            },
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "max_concurrent_assets": {
+                    "type": "integer"
+                },
+                "bruin_external_vault": {
+                    "type": "string"
+                },
+                "api_key": {
                     "type": "string"
                 }
             },

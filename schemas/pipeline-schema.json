@@ -185,6 +185,9 @@
                 "databricks": {
                     "$ref": "#/definitions/DatabricksConfig"
                 },
+                "duckdb": {
+                    "$ref": "#/definitions/DuckDBConfig"
+                },
                 "clickhouse": {
                     "$ref": "#/definitions/ClickHouseConfig"
                 },
@@ -741,6 +744,66 @@
             "additionalProperties": false,
             "type": "object"
         },
+        "DuckDBAttach": {
+            "properties": {
+                "path": {
+                    "type": "string"
+                },
+                "alias": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "read_only": {
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "DuckDBConfig": {
+            "properties": {
+                "location": {
+                    "type": "string"
+                },
+                "format": {
+                    "type": "string"
+                },
+                "delimiter": {
+                    "type": "string"
+                },
+                "options": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "create_view": {
+                    "type": "boolean"
+                },
+                "extensions": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "settings": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "attach": {
+                    "items": {
+                        "$ref": "#/definitions/DuckDBAttach"
+                    },
+                    "type": "array"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
         "EmailNotification": {
             "properties": {
                 "recipients": {
@@ -1211,6 +1274,9 @@
                     "type": "string"
                 },
                 "description": {
+                    "type": "string"
+                },
+                "engine": {
                     "type": "string"
                 },
                 "inputs": {
