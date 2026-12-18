@@ -230,8 +230,41 @@
         },
         "AthenaConfig": {
             "properties": {
-                "Location": {
+                "location": {
                     "type": "string"
+                },
+                "table_type": {
+                    "type": "string"
+                },
+                "format": {
+                    "type": "string"
+                },
+                "write_compression": {
+                    "type": "string"
+                },
+                "bucketed_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "bucket_count": {
+                    "type": "integer"
+                },
+                "table_properties": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "workgroup": {
+                    "type": "string"
+                },
+                "optimize": {
+                    "type": "boolean"
+                },
+                "vacuum": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,
