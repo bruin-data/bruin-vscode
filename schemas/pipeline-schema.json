@@ -220,6 +220,9 @@
                 },
                 "notifications": {
                     "$ref": "#/definitions/Notifications"
+                },
+                "schema_evolution": {
+                    "$ref": "#/definitions/SchemaEvolution"
                 }
             },
             "additionalProperties": false,
@@ -227,8 +230,41 @@
         },
         "AthenaConfig": {
             "properties": {
-                "Location": {
+                "location": {
                     "type": "string"
+                },
+                "table_type": {
+                    "type": "string"
+                },
+                "format": {
+                    "type": "string"
+                },
+                "write_compression": {
+                    "type": "string"
+                },
+                "bucketed_by": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "bucket_count": {
+                    "type": "integer"
+                },
+                "table_properties": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "workgroup": {
+                    "type": "string"
+                },
+                "optimize": {
+                    "type": "boolean"
+                },
+                "vacuum": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,
@@ -1021,6 +1057,15 @@
                 }
             ],
             "description": "A preset (hourly, daily, weekly, monthly) or a cron expression such as @yearly or 0 6 * * *."
+        },
+        "SchemaEvolution": {
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
         },
         "SecretMapping": {
             "properties": {
