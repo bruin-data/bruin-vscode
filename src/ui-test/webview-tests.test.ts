@@ -937,7 +937,7 @@ describe("Bruin Webview Test", function () {
       }
 
       // Verify the owner text container has hover-background class
-      const hasHoverClass = await ownerTextContainer.getAttribute("class");
+      const hasHoverClass = (await ownerTextContainer.getAttribute("class"))!;
       assert.ok(hasHoverClass.includes("hover-background"), "Owner container should have hover-background class when not editing");
     });
 
@@ -2805,7 +2805,7 @@ describe("Bruin Webview Test", function () {
         }
 
         // Check if the container has proper responsive classes
-        const containerClass = await templatesContainer.getAttribute("class");
+        const containerClass = (await templatesContainer.getAttribute("class"))!;
         const hasResponsiveClasses = containerClass.includes("flex-col") && containerClass.includes("sm:flex-row");
         assert.ok(hasResponsiveClasses, "Container should have responsive flex classes");
         console.log("✓ Container has responsive CSS classes");
@@ -2834,7 +2834,7 @@ describe("Bruin Webview Test", function () {
         // Test that project controls section is also responsive
         try {
           const projectControls = await driver.findElement(By.id("project-controls"));
-          const controlsClass = await projectControls.getAttribute("class");
+          const controlsClass = (await projectControls.getAttribute("class"))!;
           const hasFlexClasses = controlsClass.includes("flex") && controlsClass.includes("items-center");
           assert.ok(hasFlexClasses, "Project controls should have flex layout classes");
           console.log("✓ Project controls have proper layout classes");
@@ -2905,7 +2905,7 @@ describe("Bruin Webview Test", function () {
       await safeElementInteraction("materialization-section-header", async (header) => {
         try {
           const chevron = await header.findElement(By.id("materialization-section-chevron"));
-          const chevronClass = await chevron.getAttribute("class");
+          const chevronClass = (await chevron.getAttribute("class"))!;
           if (chevronClass.includes("codicon-chevron-right")) {
             await header.click();
             await sleep(getPlatformDelay(1500));
@@ -2941,7 +2941,7 @@ describe("Bruin Webview Test", function () {
         
         try {
           const chevron = await sectionHeader.findElement(By.id("materialization-section-chevron"));
-          const chevronClass = await chevron.getAttribute("class");
+          const chevronClass = (await chevron.getAttribute("class"))!;
           if (chevronClass.includes("codicon-chevron-right")) {
             await sectionHeader.click();
             await sleep(2000); // Wait longer for expansion
@@ -3031,7 +3031,7 @@ describe("Bruin Webview Test", function () {
         // Check if section is collapsed and expand if needed
         try {
           const chevron = await sectionHeader.findElement(By.id("materialization-section-chevron"));
-          const chevronClass = await chevron.getAttribute("class");
+          const chevronClass = (await chevron.getAttribute("class"))!;
           if (chevronClass.includes("codicon-chevron-right")) {
             await sectionHeader.click();
             await sleep(1000);
@@ -3804,7 +3804,7 @@ describe("Bruin Webview Test", function () {
         // Check if section is already expanded by looking for chevron direction
         try {
           const chevron = await advancedHeader.findElement(By.id("advanced-section-chevron"));
-          const chevronClass = await chevron.getAttribute("class");
+          const chevronClass = (await chevron.getAttribute("class"))!;
           
           if (chevronClass.includes("codicon-chevron-right")) {
             // Section is collapsed, expand it
@@ -3842,7 +3842,7 @@ describe("Bruin Webview Test", function () {
         // Ensure Advanced Settings section is still expanded
         await safeElementInteraction("advanced-section-header", async (header) => {
           const chevron = await header.findElement(By.id("advanced-section-chevron"));
-          const chevronClass = await chevron.getAttribute("class");
+          const chevronClass = (await chevron.getAttribute("class"))!;
           if (chevronClass.includes("codicon-chevron-right")) {
             await header.click();
             await sleep(getAdvDelay(3000));
@@ -3890,7 +3890,7 @@ describe("Bruin Webview Test", function () {
         // Ensure Advanced Settings section is still expanded before accessing secrets
         const advancedHeader = await driver.findElement(By.id("advanced-section-header"));
         const chevron = await advancedHeader.findElement(By.id("advanced-section-chevron"));
-        const chevronClass = await chevron.getAttribute("class");
+        const chevronClass = (await chevron.getAttribute("class"))!;
         
         if (chevronClass.includes("codicon-chevron-right")) {
           await advancedHeader.click();
@@ -3942,7 +3942,7 @@ describe("Bruin Webview Test", function () {
         // Ensure Advanced Settings section is still expanded before accessing partition inputs
         const advancedHeader = await driver.findElement(By.id("advanced-section-header"));
         const chevron = await advancedHeader.findElement(By.id("advanced-section-chevron"));
-        const chevronClass = await chevron.getAttribute("class");
+        const chevronClass = (await chevron.getAttribute("class"))!;
         
         if (chevronClass.includes("codicon-chevron-right")) {
           await advancedHeader.click();
@@ -4761,7 +4761,7 @@ describe("Bruin Webview Test", function () {
               const isVisible = await glossaryButton.isDisplayed();
               assert.ok(isVisible, "Glossary link button should be visible");
               
-              const title = await glossaryButton.getAttribute("title");
+              const title = (await glossaryButton.getAttribute("title"))!;
               assert.ok(title.includes("View in Glossary"), "Button should have glossary tooltip");
               console.log(`✓ Glossary button tooltip: ${title}`);
               
@@ -5029,7 +5029,7 @@ describe("Bruin Webview Test", function () {
             console.log(`✓ Entered type: ${testType}`);
             
             // Verify the type was accepted (no immediate error)
-            const inputValue = await typeInput.getAttribute("value");
+            const inputValue = (await typeInput.getAttribute("value"))!;
             assert.strictEqual(inputValue.toLowerCase(), testType.toLowerCase(), `Type should be set to ${testType}`);
             
           } catch (error) {
