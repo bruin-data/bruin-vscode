@@ -69,8 +69,8 @@ describe("Lineage Panel Integration Tests", function () {
         { timeout: 10000, message: "Webview not present in DOM" }
       );
 
-      await webview.switchToFrame();
-      console.log("✓ Switched to webview context");
+      // Stay at the top level: the panel iframes are located by hand below. WebView.switchToFrame()
+      // would pick the panel itself and leave the driver already inside it.
 
       // Wait for and switch to the lineage panel iframe
       console.log("🔍 Looking for lineage panel iframe...");
