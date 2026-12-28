@@ -69,8 +69,8 @@ describe("Lineage Panel Integration Tests", function () {
         { timeout: 10000, message: "Webview not present in DOM" }
       );
 
-      await webview.switchToFrame();
-      console.log("✓ Switched to webview context");
+      // Stay at the top level: the panel iframes are located by hand below. WebView.switchToFrame()
+      // would pick the panel itself and leave the driver already inside it.
 
       // Wait for and switch to the lineage panel iframe
       console.log("🔍 Looking for lineage panel iframe...");
@@ -288,7 +288,7 @@ describe("Lineage Panel Integration Tests", function () {
         // Check if transform pane exists and has transform applied
         const transformPanes = await driver.findElements(By.css(".vue-flow__transformationpane"));
         if (transformPanes.length > 0) {
-          const updatedTransform = await transformPanes[0].getAttribute("style");
+          const updatedTransform = (await transformPanes[0].getAttribute("style"))!;
           console.log("Transform style after zoom in:", updatedTransform);
           
           assert(updatedTransform.includes("scale") || updatedTransform.includes("translate"), 
@@ -323,7 +323,7 @@ describe("Lineage Panel Integration Tests", function () {
         
         // Verify the zoom level changed
         const transformPane = await driver.findElement(By.css(".vue-flow__transformationpane"));
-        const transformStyle = await transformPane.getAttribute("style");
+        const transformStyle = (await transformPane.getAttribute("style"))!;
         console.log("Transform style after zoom out:", transformStyle);
         
         assert(transformStyle.includes("scale") || transformStyle.includes("translate"), 
@@ -360,7 +360,7 @@ describe("Lineage Panel Integration Tests", function () {
         await sleep(500);
         
         // Get updated transform
-        const updatedTransform = await transformPane.getAttribute("style");
+        const updatedTransform = (await transformPane.getAttribute("style"))!;
         console.log("Updated transform after fit view:", updatedTransform);
         
         // Transform should be applied (may be same if already fitted)
@@ -533,7 +533,7 @@ describe("Lineage Panel Integration Tests", function () {
         // Get initial transform
         const getTransform = async () => {
           const transformPane = await driver.findElement(By.css(".vue-flow__transformationpane"));
-          return await transformPane.getAttribute("style");
+          return (await transformPane.getAttribute("style"))!;
         };
         
         const initialTransform = await getTransform();
@@ -646,7 +646,7 @@ describe("Lineage Panel Integration Tests", function () {
         
         // Test flow has proper styling attributes
         const flow = await driver.findElement(By.css(".vue-flow"));
-        const flowClass = await flow.getAttribute("class");
+        const flowClass = (await flow.getAttribute("class"))!;
         
         assert(flowClass.includes("vue-flow"), "Flow should have vue-flow class");
         assert(flowClass.includes("basic-flow"), "Flow should have basic-flow class");
@@ -691,7 +691,7 @@ describe("Lineage Panel Integration Tests", function () {
         await sleep(300);
         
         const transformPane = await driver.findElement(By.css(".vue-flow__transformationpane"));
-        const finalTransform = await transformPane.getAttribute("style");
+        const finalTransform = (await transformPane.getAttribute("style"))!;
         assert(finalTransform.includes("scale") || finalTransform.includes("translate"), 
                "Interface should still be responsive after rapid interactions");
         
@@ -1604,7 +1604,7 @@ describe("Lineage Panel Integration Tests", function () {
         // Test container scaling
         const transformPane = await driver.findElements(By.css(".vue-flow__transformationpane"));
         if (transformPane.length > 0) {
-          const transform = await transformPane[0].getAttribute("style");
+          const transform = (await transformPane[0].getAttribute("style"))!;
           console.log(`Transform pane style: ${transform}`);
           
           // Test if transform contains expected properties

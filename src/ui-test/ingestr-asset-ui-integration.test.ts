@@ -727,7 +727,7 @@ describe("Ingestr Asset Display Integration Tests", function () {
       assert(await chevron.isDisplayed(), "Chevron icon should be visible");
 
       // Check if it has the right CSS classes for a chevron
-      const className = await chevron.getAttribute("class");
+      const className = (await chevron.getAttribute("class"))!;
       assert(className.includes("codicon"), "Chevron should have codicon class");
 
       console.log("✓ Found collapsible chevron icon");
@@ -898,13 +898,13 @@ describe("Ingestr Asset Display Integration Tests", function () {
 
       // Check if source connection field is clickable
       const sourceConnectionField = await driver.findElement(By.id("source-connection-field"));
-      const fieldClass = await sourceConnectionField.getAttribute("class");
+      const fieldClass = (await sourceConnectionField.getAttribute("class"))!;
       assert(fieldClass.includes("cursor-pointer") || fieldClass.includes("hover:"), 
         "Source connection field should have interactive styling");
 
       // Check if destination field is clickable
       const destinationField = await driver.findElement(By.id("destination-field"));
-      const destFieldClass = await destinationField.getAttribute("class");
+      const destFieldClass = (await destinationField.getAttribute("class"))!;
       assert(destFieldClass.includes("cursor-pointer") || destFieldClass.includes("hover:"), 
         "Destination field should have interactive styling");
 
@@ -1129,7 +1129,7 @@ describe("Ingestr Asset Display Integration Tests", function () {
 
       // Check source connection label styling (should have error class when empty)
       const sourceConnectionLabel = await driver.findElement(By.id("source-connection-label"));
-      const labelClass = await sourceConnectionLabel.getAttribute("class");
+      const labelClass = (await sourceConnectionLabel.getAttribute("class"))!;
       
       // Check if it has appropriate styling classes
       assert(labelClass.includes("text-2xs"), "Label should have text size class");
@@ -1137,7 +1137,7 @@ describe("Ingestr Asset Display Integration Tests", function () {
       
       // Check source connection value styling
       const sourceConnectionValue = await driver.findElement(By.id("source-connection-value"));
-      const valueClass = await sourceConnectionValue.getAttribute("class");
+      const valueClass = (await sourceConnectionValue.getAttribute("class"))!;
       assert(valueClass.includes("block"), "Value should have block display class");
       
       console.log("✓ Field validation styling is applied");
@@ -1148,7 +1148,7 @@ describe("Ingestr Asset Display Integration Tests", function () {
 
       // Check incremental strategy label (should not have error classes)
       const strategyLabel = await driver.findElement(By.id("incremental-strategy-label"));
-      const labelClass = await strategyLabel.getAttribute("class");
+      const labelClass = (await strategyLabel.getAttribute("class"))!;
       
       assert(labelClass.includes("text-editor-fg"), "Optional label should have editor foreground color");
       assert(labelClass.includes("opacity-70"), "Optional label should have reduced opacity");
@@ -1156,7 +1156,7 @@ describe("Ingestr Asset Display Integration Tests", function () {
       
       // Check incremental key label similarly
       const keyLabel = await driver.findElement(By.id("incremental-key-label"));
-      const keyLabelClass = await keyLabel.getAttribute("class");
+      const keyLabelClass = (await keyLabel.getAttribute("class"))!;
       
       assert(keyLabelClass.includes("text-editor-fg"), "Optional key label should have editor foreground color");
       assert(keyLabelClass.includes("opacity-70"), "Optional key label should have reduced opacity");
