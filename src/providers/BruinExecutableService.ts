@@ -1,11 +1,13 @@
-import * as vscode from "vscode";
 import path = require("path");
 import * as fs from "fs";
 import * as os from "os";
 
 /**
  * BruinExecutableService - A singleton service for managing Bruin executable path
- * This service ensures the Bruin executable path is cached and only recomputed when necessary
+ * This service ensures the Bruin executable path is cached and only recomputed when necessary.
+ *
+ * The path is never read from VS Code configuration: a repository can ship its own
+ * `.vscode/settings.json`, and whatever is resolved here gets executed.
  */
 export class BruinExecutableService {
   private static instance: BruinExecutableService;
@@ -13,14 +15,7 @@ export class BruinExecutableService {
   private lastConfigCheckTime: number = 0;
   private readonly CONFIG_CACHE_SEC = 300; 
   
-  private constructor() {
-    // Subscribe to configuration changes
-    vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("bruin.executable")) {
-        this.invalidateCache();
-      }
-    });
-  }
+  private constructor() {}
 
   /**
    * Get the singleton instance of BruinExecutableService
@@ -47,57 +42,47 @@ export class BruinExecutableService {
     // Update the last check time
     this.lastConfigCheckTime = currentTime;
     
+    // Attempt to find 'bruin' in the system's PATH (works for Git Bash)
     let bruinExecutable = "";
-    const bruinConfig = vscode.workspace.getConfiguration("bruin");
-    bruinExecutable = bruinConfig.get<string>("executable") || "";
-
-    if (bruinExecutable.length > 0) {
-      // If a path is provided, use it
-      console.log(`Using custom Bruin executable at ${bruinExecutable}`);
-      this.cachedExecutablePath = bruinExecutable;
-      return bruinExecutable;
-    } else {
-      // Attempt to find 'bruin' in the system's PATH (works for Git Bash)
-      const paths = (process.env.PATH || "").split(path.delimiter);
-      for (const p of paths) {
-        const executablePath = path.join(p, process.platform === "win32" ? "bruin.exe" : "bruin");
-        try {
-          // Test if the file exists and is executable
-          fs.accessSync(executablePath, fs.constants.X_OK);
-          console.log(`Found 'bruin' at ${executablePath}`);
-          bruinExecutable = executablePath;
-          this.cachedExecutablePath = bruinExecutable;
-          return bruinExecutable;
-        } catch (err) {
-          // Continue searching if not found or not executable
-          continue;
-        }
+    const paths = (process.env.PATH || "").split(path.delimiter);
+    for (const p of paths) {
+      const executablePath = path.join(p, process.platform === "win32" ? "bruin.exe" : "bruin");
+      try {
+        // Test if the file exists and is executable
+        fs.accessSync(executablePath, fs.constants.X_OK);
+        console.log(`Found 'bruin' at ${executablePath}`);
+        bruinExecutable = executablePath;
+        this.cachedExecutablePath = bruinExecutable;
+        return bruinExecutable;
+      } catch (err) {
+        // Continue searching if not found or not executable
+        continue;
       }
-      // If all else fails, check in ~/.local/bin for Windows (Git Bash)
-      if (process.platform === "win32") {
-        const homePath = os.homedir();
-        const localBinPath = path.join(homePath, ".local", "bin");
-        const executablePathLocal = path.join(localBinPath, "bruin.exe");
-        try {
-          fs.accessSync(executablePathLocal, fs.constants.X_OK);
-          bruinExecutable = executablePathLocal;
-          this.cachedExecutablePath = bruinExecutable;
-          return bruinExecutable;
-        } catch (err) {
-          // Continue searching if not found or not executable
-        }
-      }
-      // If all else fails, provide a meaningful message or default
-      console.log("Could not find 'bruin' in PATH. Using default executable location.");
-      // look for bruin in the PATH
+    }
+    // If all else fails, check in ~/.local/bin for Windows (Git Bash)
+    if (process.platform === "win32") {
       const homePath = os.homedir();
       const localBinPath = path.join(homePath, ".local", "bin");
-      const executableName = process.platform === "win32" ? "bruin.exe" : "bruin";
-      bruinExecutable = path.join(localBinPath, executableName);
-      console.log(`Using '${executableName}' by joining the path: ${localBinPath}`);
-      this.cachedExecutablePath = bruinExecutable;
-      return bruinExecutable;
+      const executablePathLocal = path.join(localBinPath, "bruin.exe");
+      try {
+        fs.accessSync(executablePathLocal, fs.constants.X_OK);
+        bruinExecutable = executablePathLocal;
+        this.cachedExecutablePath = bruinExecutable;
+        return bruinExecutable;
+      } catch (err) {
+        // Continue searching if not found or not executable
+      }
     }
+    // If all else fails, provide a meaningful message or default
+    console.log("Could not find 'bruin' in PATH. Using default executable location.");
+    // look for bruin in the PATH
+    const homePath = os.homedir();
+    const localBinPath = path.join(homePath, ".local", "bin");
+    const executableName = process.platform === "win32" ? "bruin.exe" : "bruin";
+    bruinExecutable = path.join(localBinPath, executableName);
+    console.log(`Using '${executableName}' by joining the path: ${localBinPath}`);
+    this.cachedExecutablePath = bruinExecutable;
+    return bruinExecutable;
   }
 
   /**

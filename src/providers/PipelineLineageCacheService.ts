@@ -21,13 +21,6 @@ export class PipelineLineageCacheService {
   public readonly onDidInvalidateFromDisk = this.diskInvalidation.event;
 
   private constructor() {
-    // A different Bruin binary can produce different output.
-    vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("bruin.executable")) {
-        this.invalidateAll();
-      }
-    });
-
     // Files written outside the editor (CLI, git checkout, scripts, agents)
     // raise no onDidChangeTextDocument, so watch asset and pipeline files on disk.
     const watcher = vscode.workspace.createFileSystemWatcher("**/*.{sql,py,r,R,yml,yaml}");
