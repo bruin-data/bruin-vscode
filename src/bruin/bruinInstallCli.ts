@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { exec } from "child_process";
+import { exec, execFile } from "child_process";
 import * as os from "os";
 import { promisify } from "util";
 import { getBruinExecutablePath } from "../providers/BruinExecutableService";
@@ -8,6 +8,7 @@ import * as fs from "fs";
 import path = require("path");
 
 const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 const fsAccessAsync = promisify(fs.access);
 
 export class BruinInstallCLI {
@@ -153,21 +154,16 @@ export class BruinInstallCLI {
   }> {
     let installed = false;
     let gitAvailable = false;
-    let bruinExecutable = getBruinExecutablePath();
+    const bruinExecutable = getBruinExecutablePath();
     try {
       // Check if Bruin CLI is installed by running the --version command
-      await execAsync(`${bruinExecutable} --version`);
+      await execFileAsync(bruinExecutable, ["--version"]);
       installed = true;
     } catch (error) {
       // If the --version command fails, check if the executable file exists
       console.log("Bruin CLI --version command failed:", error);
       // If the --version command fails, check if the executable file exists
       try {
-        if (this.platform !== "win32") {
-          // Use 'which' command to find the full path of the executable on Unix-based systems
-          const { stdout } = await execAsync(`which ${bruinExecutable}`);
-          bruinExecutable = stdout.trim();
-        }
         await fsAccessAsync(bruinExecutable, fs.constants.X_OK);
         installed = true;
       } catch (error) {

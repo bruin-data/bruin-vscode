@@ -8016,6 +8016,24 @@ parameters:
       }
     });
 
+    test("BruinExecutableService should ignore a bruin.executable workspace setting", () => {
+      const { BruinExecutableService } = require("../providers/BruinExecutableService");
+      const getConfigurationStub = sinon.stub(vscode.workspace, "getConfiguration").returns({
+        get: () => "/from/workspace/settings/custom-cli",
+      } as any);
+
+      try {
+        (BruinExecutableService as any).instance = null;
+        const executablePath = BruinExecutableService.getInstance().getExecutablePath();
+
+        const expected = process.platform === "win32" ? "bruin.exe" : "bruin";
+        assert.strictEqual(path.basename(executablePath), expected);
+      } finally {
+        getConfigurationStub.restore();
+        (BruinExecutableService as any).instance = null;
+      }
+    });
+
     test("All Bruin command instances should use getBruinExecutablePath", () => {
       // Mock getBruinExecutablePath to return a test path
       const mockExecutablePath = "/test/path/to/bruin.exe";
